@@ -720,7 +720,7 @@
                 if (!user) return;
             }
             // ② 점수 유효성 검사 (조작 방지)
-            if (!entry.name || entry.score > 500000 || entry.caught > 95 || entry.quizScore > 20000 || entry.shinyCount > 95) return;
+            if (!entry.name || entry.score > 500000 || entry.caught > 150 || entry.quizScore > 20000 || entry.shinyCount > 150) return;
             try {
                 // 이름을 문서 ID로 사용 → 기기가 바뀌어도 한 사람 = 한 문서 (랜덤 ID 중복 방지)
                 // Firestore 문서 ID 금지 문자(/ \ . # $ [ ] * 제어문자) 제거
@@ -904,7 +904,7 @@ const _safeName = (entry.name || '').replace(/[-/\\.#$\[\]* ]/g, '').trim().slic
                     <button onclick="closePokedex()" style="padding:5px 15px; background:#1a1a1a; color:white; border:none; border-radius:5px; cursor:pointer;">X 닫기</button>
                 </div>
                 <div id="dex-filter-bar">
-                    <input id="dex-search" type="text" placeholder="🔍 식물 이름 검색..." oninput="filterDex()" />
+                    <input id="dex-search" type="text" placeholder="🔍 생물 이름 검색..." oninput="filterDex()" />
                     <button class="dex-filter-btn active" data-filter="all"    onclick="setDexFilter('all',this)">전체</button>
                     <button class="dex-filter-btn"        data-filter="들판"   onclick="setDexFilter('들판',this)">🌼들판</button>
                     <button class="dex-filter-btn"        data-filter="물속"   onclick="setDexFilter('물속',this)">🌿물속</button>
@@ -1033,7 +1033,7 @@ const _safeName = (entry.name || '').replace(/[-/\\.#$\[\]* ]/g, '').trim().slic
             <div class="rank-sub">탐구자 종합 점수 순위</div>
             <div class="rank-formula">
                 📊 점수 공식<br>
-                채집 수×100 &nbsp;+&nbsp; 레벨×50 &nbsp;+&nbsp; 퀴즈 정답×200 &nbsp;+&nbsp; 완주 보너스 1,000점 &nbsp;+&nbsp; ✨꽃 핀 표본×50점
+                채집 수×100 &nbsp;+&nbsp; 레벨×50 &nbsp;+&nbsp; 퀴즈 정답×200 &nbsp;+&nbsp; 완주 보너스 1,000점 &nbsp;+&nbsp; ✨희귀 표본×50점
             </div>
             <div id="ranking-list"></div>
             <div style="display:flex; gap:8px;">
@@ -1049,7 +1049,7 @@ const _safeName = (entry.name || '').replace(/[-/\\.#$\[\]* ]/g, '').trim().slic
             <div class="ending-stars" id="ending-stars">🌟</div>
             <div class="ending-title" id="ending-title">탐험 완료!</div>
             <div class="ending-cert">
-                <div class="ending-cert-title">🏅 식물 탐구 수료증 🏅</div>
+                <div class="ending-cert-title">🏅 생물 탐구 수료증 🏅</div>
                 <div class="ending-cert-name" id="ending-cert-name"></div>
                 <div class="ending-cert-body" id="ending-cert-body"></div>
                 <div class="ending-rank" id="ending-rank"></div>
@@ -1220,14 +1220,14 @@ const _safeName = (entry.name || '').replace(/[-/\\.#$\[\]* ]/g, '').trim().slic
             "sea": { icon: "🌊", name: "바닷가 탐구 완료", check: () => ["해당화","갯메꽃","순비기나무","퉁퉁마디","나문재"].every(name => animalDB[name]?.isCaught) },
             "deepsea": { icon: "🌴", name: "열대 탐구 완료", check: () => ["야자나무","열대 수련","바나나","맹그로브"].every(n => animalDB[n]?.isCaught) },
             "carnivore": { icon: "🪴", name: "식충식물원 탐구 완료", check: () => ["파리지옥","끈끈이주걱","네펜데스","통발"].every(n => animalDB[n]?.isCaught) },
-            "master": { icon: "👑", name: "식물 박사", check: () => Object.values(animalDB).filter(d => !d.isBoss && d.isCaught).length >= 50 },
+            "master": { icon: "👑", name: "생물 박사", check: () => Object.values(animalDB).filter(d => !d.isBoss && d.isCaught).length >= 50 },
             "jungle": { icon: "🌲", name: "숲 탐구 완료", check: () => ["소나무","단풍나무","고사리","참나무","은행나무","벚나무","떡갈나무","산철쭉","이끼","진달래","감나무","대나무"].every(n => animalDB[n]?.isCaught) },
-            "allmaster": { icon: "🌟", name: "완전한 식물 박사", check: () => Object.values(animalDB).every(d => d.isCaught) },
+            "allmaster": { icon: "🌟", name: "완전한 생물 박사", check: () => Object.values(animalDB).every(d => d.isCaught) },
             "hardcatch": { icon: "🔬", name: "박사 모드 첫 발견", check: () => (parseInt(localStorage.getItem('hardModeCatch')||'0')) >= 1 },
             "hardmaster": { icon: "💎", name: "박사 모드 마스터", check: () => (parseInt(localStorage.getItem('hardModeCatch')||'0')) >= 10 },
             "bosscatch": { icon: "⚠️", name: "희귀식물 첫 발견", check: () => parseInt(localStorage.getItem('bossCatch')||'0') >= 1 },
             "bossmaster": { icon: "🌿", name: "희귀식물 수호자", check: () => ["광릉요강꽃","한란","가시연꽃","물부추","풍란"].every(n => animalDB[n]?.isCaught) },
-            "explorer":   { icon: "🗺️", name: "세계 식물 탐구자", check: () => ['garden','underground','pond','desert','polar','sea','deepsea','jungle','carnivore'].every(m => localStorage.getItem('visited_'+m)) },
+            "explorer":   { icon: "🗺️", name: "세계 생물 탐구자", check: () => ['garden','underground','pond','desert','polar','sea','deepsea','jungle','carnivore','fungi','protist','bacteria'].every(m => localStorage.getItem('visited_'+m)) },
             "invasive_hunter": { icon: "🚨", name: "교란종 감시단", check: () => ["돼지풀","단풍잎돼지풀","가시박","서양등골나물","양미역취","환삼덩굴"].every(n => animalDB[n]?.isCaught) },
             "perfectbattle": { icon: "💯", name: "완벽한 탐구",  check: () => parseInt(localStorage.getItem('perfectBattle')||'0') >= 1 },
             "dungeon_clear": { icon: "🏆", name: "전설의 탐구자", check: () => earnedBadges.includes('dungeon_clear') },
@@ -1333,13 +1333,13 @@ const _safeName = (entry.name || '').replace(/[-/\\.#$\[\]* ]/g, '').trim().slic
             // 점수 판정: total 기준 비율로 동적 계산
             const ratio = score / total;
             if (score === total) {
-                stars = '🌟🌟🌟'; rankText = '🌟 전설의 식물 탐구자'; titleText = '완벽한 탐구자!';
+                stars = '🌟🌟🌟'; rankText = '🌟 전설의 생물 탐구자'; titleText = '완벽한 탐구자!';
             } else if (ratio >= 0.75) {
-                stars = '⭐⭐⭐'; rankText = '⭐ 우수 식물 탐구자'; titleText = '훌륭한 탐구자!';
+                stars = '⭐⭐⭐'; rankText = '⭐ 우수 생물 탐구자'; titleText = '훌륭한 탐구자!';
             } else if (ratio >= 0.5) {
-                stars = '⭐⭐'; rankText = '🔰 식물 탐구자'; titleText = '탐구 수료!';
+                stars = '⭐⭐'; rankText = '🔰 생물 탐구자'; titleText = '탐구 수료!';
             } else {
-                stars = '⭐'; rankText = '📗 식물 탐구자 견습'; titleText = '탐구 수료!';
+                stars = '⭐'; rankText = '📗 생물 탐구자 견습'; titleText = '탐구 수료!';
             }
             if (score > finalQuizBestScore) finalQuizBestScore = score;
             if (!earnedBadges.includes('final_exam_passed')) {
@@ -1382,10 +1382,10 @@ const _safeName = (entry.name || '').replace(/[-/\\.#$\[\]* ]/g, '').trim().slic
                 ``,
                 `📊 총 점수: ${score.toLocaleString()}점`,
                 ``,
-                `🌿 채집 식물: ${caught} / ${totalAnimals}종  (+${caught*100}점)`,
+                `🧬 채집 생물: ${caught} / ${totalAnimals}종  (+${caught*100}점)`,
                 `⭐ 레벨 보너스: Lv.${pLevel}  (+${pLevel*50}점)`,
                 `📝 최종 퀴즈: ${finalQuizBestScore}점  (+${finalQuizBestScore*200}점)`,
-                shinyCount > 0 ? `✨ 빛나는 식물: ${shinyCount}종  (+${shinyCount*50}점)` : `✨ 빛나는 식물: 0종`,
+                shinyCount > 0 ? `✨ 빛나는 생물: ${shinyCount}종  (+${shinyCount*50}점)` : `✨ 빛나는 생물: 0종`,
                 allCaught ? `👑 전체 채집 보너스: +1000점` : `👑 전체 채집 보너스: 미달성`,
             ];
             alert(lines.join('\n'));
@@ -2460,9 +2460,9 @@ const _safeName = (entry.name || '').replace(/[-/\\.#$\[\]* ]/g, '').trim().slic
         function getPlayerTitle() {
             const caught = Object.values(animalDB).filter(d => d.isCaught && !d.isDungeonBoss).length;
             if (earnedBadges.includes('dungeon_clear')) return '🏆전설의 탐구자';
-            if (Object.values(animalDB).every(d => d.isCaught))  return '🌟완전한 식물 박사';
-            if (caught >= 50 || pLevel >= 15) return '👑식물 박사';
-            if (caught >= 35 || pLevel >= 10) return '🔬식물 연구원';
+            if (Object.values(animalDB).every(d => d.isCaught))  return '🌟완전한 생물 박사';
+            if (caught >= 50 || pLevel >= 15) return '👑생물 박사';
+            if (caught >= 35 || pLevel >= 10) return '🔬생물 연구원';
             if (caught >= 20 || pLevel >= 7)  return '🌿숙련 탐구자';
             if (caught >= 10 || pLevel >= 4)  return '🌱탐구자';
             return '🐣초보 탐구자';
@@ -2824,7 +2824,7 @@ const _safeName = (entry.name || '').replace(/[-/\\.#$\[\]* ]/g, '').trim().slic
                 if (allCaught) {
                     if (!earnedBadges.includes('final_exam_passed')) {
                         { const _tot = Object.values(animalDB).length; const _habN = new Set(Object.values(animalDB).map(d=>d.habitat)).size;
-                        msg(`👨‍🔬 박사: 세…세상에!! ${_tot}종을 전부 발견했다고?! 믿기 힘들군…!<br>자네야말로 <span style='color:#f59e0b;font-weight:bold'>[완전한 식물 박사]</span>일세! 🌟<br>마지막으로 <b>최종 탐구 시험 (${_habN}문제)</b>에 도전해보게나!<br>각 서식지에서 한 문제씩 출제되지. 부디 좋은 결과를 바라네!`); }
+                        msg(`👨‍🔬 박사: 세…세상에!! ${_tot}종을 전부 발견했다고?! 믿기 힘들군…!<br>자네야말로 <span style='color:#f59e0b;font-weight:bold'>[완전한 생물 박사]</span>일세! 🌟<br>마지막으로 <b>최종 탐구 시험 (${_habN}문제)</b>에 도전해보게나!<br>각 서식지에서 한 문제씩 출제되지. 부디 좋은 결과를 바라네!`); }
                         setTimeout(() => startFinalQuiz(), 3200);
                     } else {
                         msg("👨‍🔬 박사: 자네는 이미 수료증을 받은 탐구자일세! 🏅<br>다시 <b>최종 탐구 시험</b>에 도전하고 싶다면 언제든 환영하네!");
@@ -3056,7 +3056,8 @@ const _safeName = (entry.name || '').replace(/[-/\\.#$\[\]* ]/g, '').trim().slic
                     enemySprite.classList.add(animalDB[curA]?.isDungeonBoss ? 'boss-glow-gold' : 'boss-glow');
                 }
             }, 820);
-            document.getElementById('enemy-name').innerText = isBossEncounter ? `⚠️ 멸종위기 ${a}` : `야생의 ${a}`;
+            const _enemyPrefix = mapName === 'fungi' ? `썩은나무의` : mapName === 'protist' ? `슬라이드의` : mapName === 'bacteria' ? `배양접시의` : `야생의`;
+            document.getElementById('enemy-name').innerText = isBossEncounter ? `⚠️ 멸종위기 ${a}` : `${_enemyPrefix} ${a}`;
 
             const weatherLayer = document.getElementById('weather-layer');
             if (!weatherLayer) {
@@ -3124,11 +3125,14 @@ if (isReviewBattle && isShinyBattle) {
             }
 
             const j = (a.charCodeAt(a.length - 1) - 44032) % 28 > 0 ? '이' : '가';
+            const _microbeMap = (mapName === 'fungi' || mapName === 'protist' || mapName === 'bacteria');
+            const _shinyLabel = _microbeMap ? `✨ 희귀한 모습의` : `✨ 꽃 핀 모습의`;
+            const _normalLabel = mapName === 'fungi' ? `🍄 썩은 나무에서` : mapName === 'protist' ? `🔬 슬라이드에서` : mapName === 'bacteria' ? `🦠 배양접시에서` : `🌿 풀숲에서`;
             const introMsg = (isBossEncounter && isShinyBattle) ? `✨🚨 빛나는 희귀식물\n${a}을(를)\n발견했다!\n(퀴즈 후 채집 가능!)`
                            : isBossEncounter  ? `🚨 희귀식물\n${a}을(를)\n발견했다!`
-                           : isShinyBattle    ? `✨ 꽃 핀 모습의\n${a}을(를)\n발견했다!\n(퀴즈 후 채집 가능!)`
+                           : isShinyBattle    ? `${_shinyLabel}\n${a}을(를)\n발견했다!\n(퀴즈 후 채집 가능!)`
                            : isReviewBattle   ? `🔍 ${a}을(를)\n다시 관찰한다!\n4문제 도전!`
-                           :                    `🌿 풀숲에서\n${a}을(를)\n발견했다!`;
+                           :                    `${_normalLabel}\n${a}을(를)\n발견했다!`;
             type(introMsg, () => {
                 if (thisBattleSession !== battleSessionId || document.getElementById('battle-view').style.display !== 'flex') return;
                 document.getElementById('battle-text').innerHTML += '<br><span class="blink-cursor">▼</span><span style="display:block;text-align:center;font-size:14px;color:#888;margin-top:6px;">화면을 탭하세요</span>';
@@ -3502,7 +3506,8 @@ if (isReviewBattle && isShinyBattle) {
                             setTimeout(() => reviewVictory(), 800);
                             return;
                         }
-                        document.getElementById('battle-text').innerText = isShinyBattle ? "✨ 꽃 핀 표본! 채집 기회!" : "지쳤다! 가방을 열자!";
+                        const _shinyMsg = (mapName==='fungi'||mapName==='protist'||mapName==='bacteria') ? "✨ 희귀 표본! 채집 기회!" : "✨ 꽃 핀 표본! 채집 기회!";
+                        document.getElementById('battle-text').innerText = isShinyBattle ? _shinyMsg : "지쳤다! 가방을 열자!";
                         hp = 30;
                         updateHpBar(enemyHpBar, hp);
                         resetBattleMenu();
@@ -3748,9 +3753,10 @@ if (isReviewBattle && isShinyBattle) {
                 setTimeout(() => checkQuestOnCatch(curA), 1500); // 퀘스트 체크 (결과 오버레이 후)
                 const hardBonus  = hardMode        ? '<br><span style="color:#a78bfa;font-size:16px">[🔬 박사 모드 채집!]</span>' : '';
                 const bossBonus  = (isBossEncounter && !battleStartedAsCaught) ? '<br><span style="color:#dc2626;font-size:16px">[⚠️ 희귀식물 기록 완료!]</span>' : '';
-                const shinyBonus = isShinyBattle   ? '<br><span style="color:#ffd700;font-size:16px">✨ 꽃 핀 표본 획득!</span>' : '';
+                const _isMicrobe = (mapName==='fungi'||mapName==='protist'||mapName==='bacteria');
+                const shinyBonus = isShinyBattle   ? `<br><span style="color:#ffd700;font-size:16px">${_isMicrobe ? '✨ 희귀 표본 획득!' : '✨ 꽃 핀 표본 획득!'}</span>` : '';
                 if (isShinyBattle) shinyDB[curA] = true;
-                const catchLabel = isShinyBattle && battleStartedAsCaught ? '✨ 꽃 핀 표본 추가!' : isShinyBattle ? '✨ 꽃 핀 표본!' : '발견!';
+                const catchLabel = isShinyBattle && battleStartedAsCaught ? (_isMicrobe ? '✨ 희귀 표본 추가!' : '✨ 꽃 핀 표본 추가!') : isShinyBattle ? (_isMicrobe ? '✨ 희귀 표본!' : '✨ 꽃 핀 표본!') : '발견!';
                 const dexLabel   = battleStartedAsCaught && !isShinyBattle ? '' : '<br><span style="color:#4ade80;font-size:20px">[도감 기록]</span>';
                 m.innerHTML = `${catchLabel}<br>${curA} 채집 완료!${dexLabel}${hardBonus}${bossBonus}${shinyBonus}`;
                 if (enemySprite) enemySprite.style.opacity = "0";
