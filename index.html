@@ -103,15 +103,12 @@
         .tile-board::after { content: '📋'; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 70%; }
 
         /* ══ 확장팩: 균류·원생생물·세균 맵 타일 ══ */
-        .tile-fungifloor { background-color: #3b1f0d; border: 1px solid #2a1508 !important; }
-        .tile-mushroom { background-color: transparent; position: relative; }
-        .tile-mushroom::after { content: '🍄'; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); font-size: 75%; pointer-events: none; }
-        .tile-slideglass { background-color: #dbeafe; border: 1px solid #93c5fd !important; }
-        .tile-microbe { background-color: transparent; position: relative; }
-        .tile-microbe::after { content: '🦠'; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); font-size: 70%; pointer-events: none; }
-        .tile-petrifloor { background-color: #ecfccb; border: 1px solid #bef264 !important; }
-        .tile-colony { background-color: transparent; position: relative; }
-        .tile-colony::after { content: '🟡'; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); font-size: 65%; pointer-events: none; }
+        .tile-fungifloor { background-color: #3b1f0d; background-image: url('https://bio-game-e1p.pages.dev/static/fungifloor.png'); background-size: cover; image-rendering: pixelated; border: none !important; }
+        .tile-mushroom { background-color: #3b1f0d; background-image: url('https://bio-game-e1p.pages.dev/static/mushroom.png'); background-size: cover; image-rendering: pixelated; border: none !important; }
+        .tile-slideglass { background-color: #dbeafe; background-image: url('https://bio-game-e1p.pages.dev/static/slideglass.png'); background-size: cover; image-rendering: pixelated; border: none !important; }
+        .tile-microbe { background-color: #dbeafe; background-image: url('https://bio-game-e1p.pages.dev/static/microbe.png'); background-size: cover; image-rendering: pixelated; border: none !important; }
+        .tile-petrifloor { background-color: #ecfccb; background-image: url('https://bio-game-e1p.pages.dev/static/petrifloor.png'); background-size: cover; image-rendering: pixelated; border: none !important; }
+        .tile-colony { background-color: #ecfccb; background-image: url('https://bio-game-e1p.pages.dev/static/colony.png'); background-size: cover; image-rendering: pixelated; border: none !important; }
 
         /* 균류 맵 분위기: 어두운 삼림 */
         .map-screen[data-map="fungi"] { background-color: #1a0a02 !important; }
