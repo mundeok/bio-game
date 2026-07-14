@@ -21,60 +21,60 @@
         .tile { width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; font-size: 3vmin; border: none !important; outline: none !important; }
 
         /* 🎨 타일 매핑 */
-        .tile-rock { background-color: transparent !important; background-image: url('static/sand.png'); background-size: cover; image-rendering: pixelated; border: none !important; position: relative; z-index: 10; }
-        .tile-rock::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-image: url('static/rock.png'); background-size: contain; background-repeat: no-repeat; background-position: bottom center; transform: scale(1.8); transform-origin: bottom center; filter: drop-shadow(0 6px 4px rgba(0, 0, 0, 0.5)); }
-        .tile-dirt { background-color: transparent; background-image: url('static/dirt.png'); background-size: cover; image-rendering: pixelated; border: none !important; outline: none !important; }
-        .tile-grass { background-color: #4ade80; background-image: url('static/grass.png'); background-size: cover; image-rendering: pixelated; }
-        .tile-flower { background-color: #34d399; background-image: url('static/flower.png'); background-size: cover; image-rendering: pixelated; }
-        .tile-tree { background-image: url('static/tree.png'); background-size: contain; background-repeat: no-repeat; background-position: bottom center; image-rendering: pixelated; color: transparent; transform: scale(1.4); transform-origin: bottom center; position: relative; z-index: 15; filter: drop-shadow(1px 2px 2px rgba(0, 0, 0, 0.35)); }
+        .tile-rock { background-color: transparent !important; background-image: url('https://bio-game-e1p.pages.dev/static/sand.png'); background-size: cover; image-rendering: pixelated; border: none !important; position: relative; z-index: 10; }
+        .tile-rock::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-image: url('https://bio-game-e1p.pages.dev/static/rock.png'); background-size: contain; background-repeat: no-repeat; background-position: bottom center; transform: scale(1.8); transform-origin: bottom center; filter: drop-shadow(0 6px 4px rgba(0, 0, 0, 0.5)); }
+        .tile-dirt { background-color: transparent; background-image: url('https://bio-game-e1p.pages.dev/static/dirt.png'); background-size: cover; image-rendering: pixelated; border: none !important; outline: none !important; }
+        .tile-grass { background-color: #4ade80; background-image: url('https://bio-game-e1p.pages.dev/static/grass.png'); background-size: cover; image-rendering: pixelated; }
+        .tile-flower { background-color: #34d399; background-image: url('https://bio-game-e1p.pages.dev/static/flower.png'); background-size: cover; image-rendering: pixelated; }
+        .tile-tree { background-image: url('https://bio-game-e1p.pages.dev/static/tree.png'); background-size: contain; background-repeat: no-repeat; background-position: bottom center; image-rendering: pixelated; color: transparent; transform: scale(1.4); transform-origin: bottom center; position: relative; z-index: 15; filter: drop-shadow(1px 2px 2px rgba(0, 0, 0, 0.35)); }
         .tile-school { background-color: #94a3b8; border: 2px solid #64748b; }
         .tile-door { background-color: #1e293b; }
-        .tile-water { background-color: #3b82f6; background-image: url('static/water.png'); background-size: cover; image-rendering: pixelated; border: none !important; box-shadow: inset 0 0 12px rgba(0, 30, 100, 0.6); }
-        .tile-lilypad { background-color: transparent; background-image: url('static/lilypad.png'); background-size: cover; image-rendering: pixelated; }
-        .tile-bridge { background-color: transparent; background-image: url('static/bridge.png'); background-size: cover; image-rendering: pixelated; border: none !important; z-index: 2; }
-        .tile-wetgrass { background-color: transparent; background-image: url('static/grass.png'); background-size: cover; image-rendering: pixelated; filter: brightness(0.85); transform: scale(1.15); z-index: 2; border-radius: 4px; box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.4); }
-        .tile-portal { background-color: #f59e0b; background-image: url('static/portal.png'); background-size: cover; image-rendering: pixelated; animation: pulse 1.5s infinite; color: transparent; }
-        .tile-sand { background-color: transparent; background-image: url('static/sand.png'); background-size: cover; image-rendering: pixelated; border: none !important; }
-        .tile-cactus { background-color: transparent !important; background-image: url('static/sand.png'); background-size: cover; image-rendering: pixelated; border: none !important; position: relative; z-index: 5; }
-        .tile-cactus::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-image: url('static/cactus.png'); background-size: contain; background-repeat: no-repeat; background-position: bottom center; transform: scale(1.4); transform-origin: bottom center; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.2)); }
-        .tile-palmtree { background-image: url('static/palm_tree.png'); background-size: contain; background-repeat: no-repeat; background-position: bottom center; transform: scale(1.8); z-index: 15; filter: drop-shadow(2px 4px 4px rgba(0, 0, 0, 0.3)); }
-        .tile-snow { background-color: #f8fafc; background-image: url('static/mountain.png'); background-size: cover; image-rendering: pixelated; border: none !important; }
-        .tile-snowtree { background-color: transparent !important; background-image: url('static/mountain.png'); background-size: cover; position: relative; z-index: 15; border: none !important; }
-        .tile-snowtree::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-image: url('static/mountain_tree.png'); background-size: contain; background-repeat: no-repeat; background-position: bottom center; transform: scale(2.2); transform-origin: bottom center; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.5)); }
-        .tile-igloo { background-color: transparent !important; background-image: url('static/mountain.png'); background-size: cover; position: relative; z-index: 10; border: none !important; }
-        .tile-igloo::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-image: url('static/igloo.png'); background-size: contain; background-repeat: no-repeat; background-position: bottom center; transform: scale(2.0); transform-origin: bottom center; filter: drop-shadow(0 5px 4px rgba(0, 0, 0, 0.4)); }
-        .tile-ice { background-color: #bae6fd; background-image: url('static/ice.png'); background-size: cover; image-rendering: pixelated; border: none !important; outline: none !important; box-shadow: inset 0 0 15px rgba(255, 255, 255, 0.9), inset 2px 2px 5px rgba(0, 50, 150, 0.2); }
-        .tile-lab-floor { background-color: transparent; background-image: url('static/lab_floor.png'); background-size: cover; image-rendering: pixelated; border: none !important; }
-        .tile-wall { background-color: transparent; background-image: url('static/wall.png'); background-size: cover; image-rendering: pixelated; border: none !important; }
-        .tile-desk { background-image: url('static/lab_floor.png'); background-size: cover; position: relative; border: none !important; }
-        .tile-desk::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-image: url('static/desk.png'); background-size: contain; background-repeat: no-repeat; background-position: center; image-rendering: pixelated; filter: drop-shadow(2px 4px 4px rgba(0, 0, 0, 0.3)); transform: scale(1.3); z-index: 5; }
-        .tile-npc { background-image: url('static/lab_floor.png'); background-size: cover; position: relative; border: none !important; color: transparent; pointer-events: auto; cursor: pointer; }
-        .tile-npc::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-image: url('static/npc_doc.png'); background-size: contain; background-repeat: no-repeat; background-position: bottom center; image-rendering: pixelated; filter: drop-shadow(2px 2px 2px rgba(0, 0, 0, 0.4)); transform: scale(1.6); transform-origin: bottom center; z-index: 10; }
+        .tile-water { background-color: #3b82f6; background-image: url('https://bio-game-e1p.pages.dev/static/water.png'); background-size: cover; image-rendering: pixelated; border: none !important; box-shadow: inset 0 0 12px rgba(0, 30, 100, 0.6); }
+        .tile-lilypad { background-color: transparent; background-image: url('https://bio-game-e1p.pages.dev/static/lilypad.png'); background-size: cover; image-rendering: pixelated; }
+        .tile-bridge { background-color: transparent; background-image: url('https://bio-game-e1p.pages.dev/static/bridge.png'); background-size: cover; image-rendering: pixelated; border: none !important; z-index: 2; }
+        .tile-wetgrass { background-color: transparent; background-image: url('https://bio-game-e1p.pages.dev/static/grass.png'); background-size: cover; image-rendering: pixelated; filter: brightness(0.85); transform: scale(1.15); z-index: 2; border-radius: 4px; box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.4); }
+        .tile-portal { background-color: #f59e0b; background-image: url('https://bio-game-e1p.pages.dev/static/portal.png'); background-size: cover; image-rendering: pixelated; animation: pulse 1.5s infinite; color: transparent; }
+        .tile-sand { background-color: transparent; background-image: url('https://bio-game-e1p.pages.dev/static/sand.png'); background-size: cover; image-rendering: pixelated; border: none !important; }
+        .tile-cactus { background-color: transparent !important; background-image: url('https://bio-game-e1p.pages.dev/static/sand.png'); background-size: cover; image-rendering: pixelated; border: none !important; position: relative; z-index: 5; }
+        .tile-cactus::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-image: url('https://bio-game-e1p.pages.dev/static/cactus.png'); background-size: contain; background-repeat: no-repeat; background-position: bottom center; transform: scale(1.4); transform-origin: bottom center; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.2)); }
+        .tile-palmtree { background-image: url('https://bio-game-e1p.pages.dev/static/palm_tree.png'); background-size: contain; background-repeat: no-repeat; background-position: bottom center; transform: scale(1.8); z-index: 15; filter: drop-shadow(2px 4px 4px rgba(0, 0, 0, 0.3)); }
+        .tile-snow { background-color: #f8fafc; background-image: url('https://bio-game-e1p.pages.dev/static/mountain.png'); background-size: cover; image-rendering: pixelated; border: none !important; }
+        .tile-snowtree { background-color: transparent !important; background-image: url('https://bio-game-e1p.pages.dev/static/mountain.png'); background-size: cover; position: relative; z-index: 15; border: none !important; }
+        .tile-snowtree::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-image: url('https://bio-game-e1p.pages.dev/static/mountain_tree.png'); background-size: contain; background-repeat: no-repeat; background-position: bottom center; transform: scale(2.2); transform-origin: bottom center; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.5)); }
+        .tile-igloo { background-color: transparent !important; background-image: url('https://bio-game-e1p.pages.dev/static/mountain.png'); background-size: cover; position: relative; z-index: 10; border: none !important; }
+        .tile-igloo::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-image: url('https://bio-game-e1p.pages.dev/static/igloo.png'); background-size: contain; background-repeat: no-repeat; background-position: bottom center; transform: scale(2.0); transform-origin: bottom center; filter: drop-shadow(0 5px 4px rgba(0, 0, 0, 0.4)); }
+        .tile-ice { background-color: #bae6fd; background-image: url('https://bio-game-e1p.pages.dev/static/ice.png'); background-size: cover; image-rendering: pixelated; border: none !important; outline: none !important; box-shadow: inset 0 0 15px rgba(255, 255, 255, 0.9), inset 2px 2px 5px rgba(0, 50, 150, 0.2); }
+        .tile-lab-floor { background-color: transparent; background-image: url('https://bio-game-e1p.pages.dev/static/lab_floor.png'); background-size: cover; image-rendering: pixelated; border: none !important; }
+        .tile-wall { background-color: transparent; background-image: url('https://bio-game-e1p.pages.dev/static/wall.png'); background-size: cover; image-rendering: pixelated; border: none !important; }
+        .tile-desk { background-image: url('https://bio-game-e1p.pages.dev/static/lab_floor.png'); background-size: cover; position: relative; border: none !important; }
+        .tile-desk::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-image: url('https://bio-game-e1p.pages.dev/static/desk.png'); background-size: contain; background-repeat: no-repeat; background-position: center; image-rendering: pixelated; filter: drop-shadow(2px 4px 4px rgba(0, 0, 0, 0.3)); transform: scale(1.3); z-index: 5; }
+        .tile-npc { background-image: url('https://bio-game-e1p.pages.dev/static/lab_floor.png'); background-size: cover; position: relative; border: none !important; color: transparent; pointer-events: auto; cursor: pointer; }
+        .tile-npc::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-image: url('https://bio-game-e1p.pages.dev/static/npc_doc.png'); background-size: contain; background-repeat: no-repeat; background-position: bottom center; image-rendering: pixelated; filter: drop-shadow(2px 2px 2px rgba(0, 0, 0, 0.4)); transform: scale(1.6); transform-origin: bottom center; z-index: 10; }
         /* 맵별 NPC 이미지 오버라이드 */
-        .map-screen[data-map="garden"] .tile-npc { background-image: url('static/grass.png'); }
-        .map-screen[data-map="garden"] .tile-npc::after { background-image: url('static/npc_farmer.png'); }
-        .map-screen[data-map="pond"] .tile-npc { background-image: url('static/wetgrass.png'); }
-        .map-screen[data-map="pond"] .tile-npc::after { background-image: url('static/npc_fisher.png'); }
-        .map-screen[data-map="underground"] .tile-npc { background-image: url('static/deepdirt.png'); }
-        .map-screen[data-map="underground"] .tile-npc::after { background-image: url('static/npc_fisher.png'); }
-        .map-screen[data-map="desert"] .tile-npc { background-image: url('static/sand.png'); }
-        .map-screen[data-map="desert"] .tile-npc::after { background-image: url('static/npc_explorer.png'); }
-        .map-screen[data-map="polar"] .tile-npc { background-image: url('static/snow.png'); }
-        .map-screen[data-map="polar"] .tile-npc::after { background-image: url('static/npc_hiker.png'); }
-        .map-screen[data-map="sea"] .tile-npc { background-image: url('static/mud.png'); }
-        .map-screen[data-map="sea"] .tile-npc::after { background-image: url('static/npc_marine.png'); }
-        .map-screen[data-map="deepsea"] .tile-npc { background-image: url('static/tropfloor.png'); }
-        .map-screen[data-map="deepsea"] .tile-npc::after { background-image: url('static/npc_marine.png'); }
-        .map-screen[data-map="carnivore"] .tile-npc { background-image: url('static/jfloor.png'); }
-        .map-screen[data-map="carnivore"] .tile-npc::after { background-image: url('static/npc_botanist.png'); }
-        .map-screen[data-map="jungle"] .tile-npc { background-image: url('static/jfloor.png'); }
-        .map-screen[data-map="jungle"] .tile-npc::after { background-image: url('static/npc_botanist.png'); }
-        .map-screen[data-map="hiddenMap"] .tile-npc { background-image: url('static/invfloor.png'); }
-        .map-screen[data-map="hiddenMap"] .tile-npc::after { background-image: url('static/npc_ranger.png'); }
-        .tile-deepdirt { background-color: transparent; background-image: url('static/deepdirt.png'); background-size: cover; image-rendering: pixelated; border: none !important; }
-        .tile-root { background-color: transparent; background-image: url('static/root.png'); background-size: cover; image-rendering: pixelated; border: none !important; }
-        .tile-hole { background-color: transparent; background-image: url('static/hole.png'); background-size: cover; border: none !important; box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.8); border-radius: 50%; }
-        .tile-ladder { background-color: #5d4037; background-image: url('static/ladder.png'); background-size: cover; border-left: 4px solid #d97706; border-right: 4px solid #d97706; }
+        .map-screen[data-map="garden"] .tile-npc { background-image: url('https://bio-game-e1p.pages.dev/static/grass.png'); }
+        .map-screen[data-map="garden"] .tile-npc::after { background-image: url('https://bio-game-e1p.pages.dev/static/npc_farmer.png'); }
+        .map-screen[data-map="pond"] .tile-npc { background-image: url('https://bio-game-e1p.pages.dev/static/wetgrass.png'); }
+        .map-screen[data-map="pond"] .tile-npc::after { background-image: url('https://bio-game-e1p.pages.dev/static/npc_fisher.png'); }
+        .map-screen[data-map="underground"] .tile-npc { background-image: url('https://bio-game-e1p.pages.dev/static/deepdirt.png'); }
+        .map-screen[data-map="underground"] .tile-npc::after { background-image: url('https://bio-game-e1p.pages.dev/static/npc_fisher.png'); }
+        .map-screen[data-map="desert"] .tile-npc { background-image: url('https://bio-game-e1p.pages.dev/static/sand.png'); }
+        .map-screen[data-map="desert"] .tile-npc::after { background-image: url('https://bio-game-e1p.pages.dev/static/npc_explorer.png'); }
+        .map-screen[data-map="polar"] .tile-npc { background-image: url('https://bio-game-e1p.pages.dev/static/snow.png'); }
+        .map-screen[data-map="polar"] .tile-npc::after { background-image: url('https://bio-game-e1p.pages.dev/static/npc_hiker.png'); }
+        .map-screen[data-map="sea"] .tile-npc { background-image: url('https://bio-game-e1p.pages.dev/static/mud.png'); }
+        .map-screen[data-map="sea"] .tile-npc::after { background-image: url('https://bio-game-e1p.pages.dev/static/npc_marine.png'); }
+        .map-screen[data-map="deepsea"] .tile-npc { background-image: url('https://bio-game-e1p.pages.dev/static/tropfloor.png'); }
+        .map-screen[data-map="deepsea"] .tile-npc::after { background-image: url('https://bio-game-e1p.pages.dev/static/npc_marine.png'); }
+        .map-screen[data-map="carnivore"] .tile-npc { background-image: url('https://bio-game-e1p.pages.dev/static/jfloor.png'); }
+        .map-screen[data-map="carnivore"] .tile-npc::after { background-image: url('https://bio-game-e1p.pages.dev/static/npc_botanist.png'); }
+        .map-screen[data-map="jungle"] .tile-npc { background-image: url('https://bio-game-e1p.pages.dev/static/jfloor.png'); }
+        .map-screen[data-map="jungle"] .tile-npc::after { background-image: url('https://bio-game-e1p.pages.dev/static/npc_botanist.png'); }
+        .map-screen[data-map="hiddenMap"] .tile-npc { background-image: url('https://bio-game-e1p.pages.dev/static/invfloor.png'); }
+        .map-screen[data-map="hiddenMap"] .tile-npc::after { background-image: url('https://bio-game-e1p.pages.dev/static/npc_ranger.png'); }
+        .tile-deepdirt { background-color: transparent; background-image: url('https://bio-game-e1p.pages.dev/static/deepdirt.png'); background-size: cover; image-rendering: pixelated; border: none !important; }
+        .tile-root { background-color: transparent; background-image: url('https://bio-game-e1p.pages.dev/static/root.png'); background-size: cover; image-rendering: pixelated; border: none !important; }
+        .tile-hole { background-color: transparent; background-image: url('https://bio-game-e1p.pages.dev/static/hole.png'); background-size: cover; border: none !important; box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.8); border-radius: 50%; }
+        .tile-ladder { background-color: #5d4037; background-image: url('https://bio-game-e1p.pages.dev/static/ladder.png'); background-size: cover; border-left: 4px solid #d97706; border-right: 4px solid #d97706; }
         /* ── 물속 맵 전체 수중 분위기 ── */
         .map-screen[data-map="underground"] {
             background-color: #041830 !important;
@@ -95,9 +95,9 @@
             animation: uwshimmer 3s ease-in-out infinite;
         }
         @keyframes uwshimmer { 0%,100%{opacity:0.6} 50%{opacity:1} }
-        .tile-mud { background-color: transparent; background-image: url('static/mud.png'); background-size: cover; image-rendering: pixelated; border: none !important; }
-        .tile-seaweed { background-color: transparent; background-image: url('static/seaweed.png'); background-size: cover; image-rendering: pixelated; border: none !important; }
-        .tile-deepsea { background-color: transparent; background-image: url('static/deepsea.png'); background-size: cover; image-rendering: pixelated; border: none !important; }
+        .tile-mud { background-color: transparent; background-image: url('https://bio-game-e1p.pages.dev/static/mud.png'); background-size: cover; image-rendering: pixelated; border: none !important; }
+        .tile-seaweed { background-color: transparent; background-image: url('https://bio-game-e1p.pages.dev/static/seaweed.png'); background-size: cover; image-rendering: pixelated; border: none !important; }
+        .tile-deepsea { background-color: transparent; background-image: url('https://bio-game-e1p.pages.dev/static/deepsea.png'); background-size: cover; image-rendering: pixelated; border: none !important; }
         /* ★ tile-board: 과학실 게시판 타일 (CSS 누락 버그 수정) */
         .tile-board { background-color: #78350f; border: 2px solid #92400e !important; position: relative; }
         .tile-board::after { content: '📋'; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 70%; }
@@ -316,8 +316,8 @@
         .battle-field.boss-battle { background: linear-gradient(to bottom, #fef9c3 0%, #fde047 30%, #ffffff 100%) !important; }
 
 
-        .tile-invfloor { background-image: url('static/inv_floor.png'); background-size: cover; image-rendering: pixelated; border: none !important; }
-        .tile-invplant { background-image: url('static/inv_plant.png'); background-size: contain; background-repeat: no-repeat; background-position: bottom center; image-rendering: pixelated; color: transparent; transform: scale(1.5); transform-origin: bottom center; position: relative; z-index: 15; filter: drop-shadow(1px 2px 4px rgba(0,0,0,0.7)); }
+        .tile-invfloor { background-image: url('https://bio-game-e1p.pages.dev/static/inv_floor.png'); background-size: cover; image-rendering: pixelated; border: none !important; }
+        .tile-invplant { background-image: url('https://bio-game-e1p.pages.dev/static/inv_plant.png'); background-size: contain; background-repeat: no-repeat; background-position: bottom center; image-rendering: pixelated; color: transparent; transform: scale(1.5); transform-origin: bottom center; position: relative; z-index: 15; filter: drop-shadow(1px 2px 4px rgba(0,0,0,0.7)); }
         .battle-field.hidden { background: linear-gradient(to bottom, #7f1d1d 0%, #450a0a 60%, #1c0202 100%); }
         .battle-field.hidden::before, .battle-field.hidden::after { background: rgba(127,29,29,0.5); }
         /* ── 퀘스트 시스템 ── */
@@ -385,7 +385,7 @@
 
         .sprite-enemy { position: absolute; bottom: 32%; right: max(30px, 4vmin); width: min(280px, 38vmin); height: min(280px, 38vmin); background-size: auto 80%; background-repeat: no-repeat; background-position: center bottom; image-rendering: pixelated; z-index: 5; }
         .enemy-status { position: absolute; top: max(15px, 2vmin); left: max(15px, 2vmin); width: min(320px, 48%); background: #fff; border: 6px solid #1a1a1a; border-radius: 8px; border-bottom-right-radius: 20px; padding: clamp(6px, 1.2vmin, 10px) clamp(8px, 1.5vmin, 15px); z-index: 15; display: none; }
-        .sprite-player { position: absolute; bottom: max(20px, 3vmin); left: max(30px, 4vmin); width: min(240px, 32vmin); height: min(240px, 32vmin); background-image: url('static/player_back.png'); background-size: contain; background-repeat: no-repeat; background-position: bottom center; image-rendering: pixelated; z-index: 10; transform: none; }
+        .sprite-player { position: absolute; bottom: max(20px, 3vmin); left: max(30px, 4vmin); width: min(240px, 32vmin); height: min(240px, 32vmin); background-image: url('https://bio-game-e1p.pages.dev/static/player_back.png'); background-size: contain; background-repeat: no-repeat; background-position: bottom center; image-rendering: pixelated; z-index: 10; transform: none; }
         .player-status { position: absolute; bottom: max(10px, 2vmin); right: max(15px, 2vmin); width: min(340px, 48%); background: #fff; border: 6px solid #1a1a1a; border-radius: 8px; border-top-left-radius: 20px; padding: clamp(6px, 1.2vmin, 10px) clamp(8px, 1.5vmin, 15px); z-index: 15; display: none; }
 
         .hp-container, .exp-container { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
@@ -535,9 +535,9 @@
         @keyframes timerFlash { 0%,100% { opacity:1; } 50% { opacity:0.2; } }
         /* ===== 정글 타일 ===== */
         .tile-jfloor { background-color: #166534; border: none !important; }
-        .tile-jtree { background-color: #14532d; background-image: url('static/tree.png'); background-size: contain; background-repeat: no-repeat; background-position: bottom center; image-rendering: pixelated; color: transparent; transform: scale(1.4); transform-origin: bottom center; position: relative; z-index: 15; filter: drop-shadow(1px 2px 2px rgba(0,0,0,0.5)) hue-rotate(20deg) saturate(1.3); }
-        .tile-tropfloor { background-color: #1a5e1a; background-image: url('static/tropical_floor.png'); background-size: cover; image-rendering: pixelated; border: none !important; }
-        .tile-troptree  { background-color: #145214; background-image: url('static/tropical_tree.png'); background-size: contain; background-repeat: no-repeat; background-position: bottom center; image-rendering: pixelated; color: transparent; transform: scale(1.4); transform-origin: bottom center; position: relative; z-index: 15; filter: drop-shadow(1px 2px 2px rgba(0,0,0,0.5)); }
+        .tile-jtree { background-color: #14532d; background-image: url('https://bio-game-e1p.pages.dev/static/tree.png'); background-size: contain; background-repeat: no-repeat; background-position: bottom center; image-rendering: pixelated; color: transparent; transform: scale(1.4); transform-origin: bottom center; position: relative; z-index: 15; filter: drop-shadow(1px 2px 2px rgba(0,0,0,0.5)) hue-rotate(20deg) saturate(1.3); }
+        .tile-tropfloor { background-color: #1a5e1a; background-image: url('https://bio-game-e1p.pages.dev/static/tropical_floor.png'); background-size: cover; image-rendering: pixelated; border: none !important; }
+        .tile-troptree  { background-color: #145214; background-image: url('https://bio-game-e1p.pages.dev/static/tropical_tree.png'); background-size: contain; background-repeat: no-repeat; background-position: bottom center; image-rendering: pixelated; color: transparent; transform: scale(1.4); transform-origin: bottom center; position: relative; z-index: 15; filter: drop-shadow(1px 2px 2px rgba(0,0,0,0.5)); }
 
         /* 적 애니메이션 클래스 */
         .enemy-floating { animation: float 2s infinite ease-in-out; }
@@ -584,7 +584,7 @@
         /* ================= TITLE SCREEN ================= */
         #title-view {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: url('static/title_bg.png') center center / cover no-repeat #050d1a;
+            background: url('https://bio-game-e1p.pages.dev/static/title_bg.png') center center / cover no-repeat #050d1a;
             z-index: 10000; display: flex; flex-direction: column;
             align-items: center; justify-content: center;
             overflow: hidden; transition: opacity 0.55s ease;
@@ -1618,7 +1618,7 @@ const _safeName = (entry.name || '').replace(/[-/\\.#$\[\]* ]/g, '').trim().slic
         //  퀘스트 시스템
         // ════════════════════════════════════════════════════════
         const NPC_NAMES  = { garden:'농부 아저씨', pond:'낚시꾼 아저씨', underground:'잠수부 아저씨', desert:'탐험가', polar:'등산객', sea:'해양연구원', deepsea:'해양연구원', carnivore:'식물학자', jungle:'식물학자', hiddenMap:'환경부 레인저', fungi:'균류학자', protist:'미생물학자', bacteria:'미생물학자' };
-        const NPC_IMAGES = { garden:'static/npc_farmer.png', pond:'static/npc_fisher.png', underground:'static/npc_fisher.png', desert:'static/npc_explorer.png', polar:'static/npc_hiker.png', sea:'static/npc_marine.png', deepsea:'static/npc_marine.png', carnivore:'static/npc_botanist.png', jungle:'static/npc_botanist.png', hiddenMap:'static/npc_ranger.png', fungi:'static/npc_botanist.png', protist:'static/npc_marine.png', bacteria:'static/npc_marine.png' };
+        const NPC_IMAGES = { garden:'https://bio-game-e1p.pages.dev/static/npc_farmer.png', pond:'https://bio-game-e1p.pages.dev/static/npc_fisher.png', underground:'https://bio-game-e1p.pages.dev/static/npc_fisher.png', desert:'https://bio-game-e1p.pages.dev/static/npc_explorer.png', polar:'https://bio-game-e1p.pages.dev/static/npc_hiker.png', sea:'https://bio-game-e1p.pages.dev/static/npc_marine.png', deepsea:'https://bio-game-e1p.pages.dev/static/npc_marine.png', carnivore:'https://bio-game-e1p.pages.dev/static/npc_botanist.png', jungle:'https://bio-game-e1p.pages.dev/static/npc_botanist.png', hiddenMap:'https://bio-game-e1p.pages.dev/static/npc_ranger.png', fungi:'https://bio-game-e1p.pages.dev/static/npc_botanist.png', protist:'https://bio-game-e1p.pages.dev/static/npc_marine.png', bacteria:'https://bio-game-e1p.pages.dev/static/npc_marine.png' };
 
         const QUESTS = {
             garden: [
@@ -2141,14 +2141,14 @@ const _safeName = (entry.name || '').replace(/[-/\\.#$\[\]* ]/g, '').trim().slic
             const inner = document.getElementById('player-inner');
             if (!inner) return;
             const prefix = playerChar === 'f' ? 'player_f_d' : 'player_d';
-            inner.style.backgroundImage = `url('static/sprites/${prefix}${dir}_f${frame}.png')`;
+            inner.style.backgroundImage = `url('https://bio-game-e1p.pages.dev/static/sprites/${prefix}${dir}_f${frame}.png')`;
         }
 
         function updateBattleSprite() {
             const sp = document.getElementById('player-sprite');
             if (sp) sp.style.backgroundImage = playerChar === 'f'
-                ? "url('static/player_back_f.png')"
-                : "url('static/player_back.png')";
+                ? "url('https://bio-game-e1p.pages.dev/static/player_back_f.png')"
+                : "url('https://bio-game-e1p.pages.dev/static/player_back.png')";
         }
 
         // 나무/장애물 레이어 데이터 (draw()에서 채워짐)
@@ -3904,7 +3904,7 @@ if (isReviewBattle && isShinyBattle) {
                 }).join('');
                 content.innerHTML = `
                     <div class="dex-card-header">
-                        <div class="dex-card-img" style="background-image:url('static/${fullFileMap[k] || 'ant.png'}')"></div>
+                        <div class="dex-card-img" style="background-image:url('https://bio-game-e1p.pages.dev/static/${fullFileMap[k] || 'ant.png'}')"></div>
                         <div class="dex-card-meta">
                             <div class="dex-card-no">No. ${String(d.id).padStart(3,'0')}</div>
                             <h2>${d.icon} ${k}</h2>
@@ -4171,12 +4171,12 @@ if (isReviewBattle && isShinyBattle) {
                             <div style="display:flex;gap:20px;justify-content:center;margin-bottom:24px;">
                                 <div id="char-m" onclick="document.getElementById('char-m').style.border='6px solid #22c55e';document.getElementById('char-f').style.border='4px solid #ccc';_selChar='m';"
                                     style="cursor:pointer;border:4px solid #ccc;border-radius:12px;padding:12px 18px;transition:border 0.2s;">
-                                    <img src="static/sprites/player_d0_f0.png" style="width:64px;height:64px;image-rendering:pixelated;display:block;margin:0 auto 8px;">
+                                    <img src="https://bio-game-e1p.pages.dev/static/sprites/player_d0_f0.png" style="width:64px;height:64px;image-rendering:pixelated;display:block;margin:0 auto 8px;">
                                     <span style="font-size:14px;">남자 탐구자</span>
                                 </div>
                                 <div id="char-f" onclick="document.getElementById('char-f').style.border='6px solid #22c55e';document.getElementById('char-m').style.border='4px solid #ccc';_selChar='f';"
                                     style="cursor:pointer;border:4px solid #ccc;border-radius:12px;padding:12px 18px;transition:border 0.2s;">
-                                    <img src="static/sprites/player_f_d0_f0.png" style="width:64px;height:64px;image-rendering:pixelated;display:block;margin:0 auto 8px;">
+                                    <img src="https://bio-game-e1p.pages.dev/static/sprites/player_f_d0_f0.png" style="width:64px;height:64px;image-rendering:pixelated;display:block;margin:0 auto 8px;">
                                     <span style="font-size:14px;">여자 탐구자</span>
                                 </div>
                             </div>
@@ -4286,15 +4286,15 @@ if (isReviewBattle && isShinyBattle) {
 
         /* ===== 오프닝 슬라이드쇼 ===== */
         const OP_SLIDES = [
-            { img: 'static/op_garden.png', label: '🌼 들판의 세계' },
-            { img: 'static/op_pond.png',   label: '🪷 물가의 세계' },
-            { img: 'static/op_underground.png', label: '🌿 물속의 세계' },
-            { img: 'static/op_desert.png', label: '🏜️ 사막의 세계' },
-            { img: 'static/op_polar.png',  label: '🏔️ 고산의 세계' },
-            { img: 'static/op_sea.png',    label: '🌊 바닷가의 세계' },
-            { img: 'static/op_deepsea.png',     label: '🌴 열대의 세계' },
-            { img: 'static/op_carnivore.png',   label: '🪴 식충식물원의 세계' },
-            { img: 'static/op_jungle.png',      label: '🌲 숲의 세계' },
+            { img: 'https://bio-game-e1p.pages.dev/static/op_garden.png', label: '🌼 들판의 세계' },
+            { img: 'https://bio-game-e1p.pages.dev/static/op_pond.png',   label: '🪷 물가의 세계' },
+            { img: 'https://bio-game-e1p.pages.dev/static/op_underground.png', label: '🌿 물속의 세계' },
+            { img: 'https://bio-game-e1p.pages.dev/static/op_desert.png', label: '🏜️ 사막의 세계' },
+            { img: 'https://bio-game-e1p.pages.dev/static/op_polar.png',  label: '🏔️ 고산의 세계' },
+            { img: 'https://bio-game-e1p.pages.dev/static/op_sea.png',    label: '🌊 바닷가의 세계' },
+            { img: 'https://bio-game-e1p.pages.dev/static/op_deepsea.png',     label: '🌴 열대의 세계' },
+            { img: 'https://bio-game-e1p.pages.dev/static/op_carnivore.png',   label: '🪴 식충식물원의 세계' },
+            { img: 'https://bio-game-e1p.pages.dev/static/op_jungle.png',      label: '🌲 숲의 세계' },
         ];
         const OP_SLIDE_MS = 1600; // 슬라이드당 표시 시간
         const OP_TITLE_MS = 2000; // 타이틀 표시 시간
@@ -4382,8 +4382,8 @@ if (isReviewBattle && isShinyBattle) {
             // 스프라이트 사전 로드
             [0, 1, 3].forEach(dir => {
                 for (let f = 0; f < 4; f++) {
-                    new Image().src = `static/sprites/player_d${dir}_f${f}.png`;
-                    new Image().src = `static/sprites/player_f_d${dir}_f${f}.png`;
+                    new Image().src = `https://bio-game-e1p.pages.dev/static/sprites/player_d${dir}_f${f}.png`;
+                    new Image().src = `https://bio-game-e1p.pages.dev/static/sprites/player_f_d${dir}_f${f}.png`;
                 }
             });
             setPlayerFrame(charFrame, charDir);
@@ -4495,7 +4495,7 @@ if (isReviewBattle && isShinyBattle) {
         if (!elem) return;
         var d = (typeof animalDB !== 'undefined') ? animalDB[key] : null;
         var file = (typeof fullFileMap !== 'undefined' && fullFileMap[key]) ? fullFileMap[key] : 'ant.png';
-        var url = 'static/' + file;
+        var url = 'https://bio-game-e1p.pages.dev/static/' + file;
         elem.textContent = '';
         elem.style.fontSize = '';
         elem.style.display = '';
