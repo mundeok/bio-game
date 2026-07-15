@@ -733,14 +733,30 @@ const _safeName = (entry.name || '').replace(/[-/\\.#$\[\]* ]/g, '').trim().slic
             } catch(e) { console.warn("랭킹 저장 실패:", e); }
         };
 
-        // Firestore에서 랭킹 불러오기
+        // Firestore에서 랭킹 불러오기 (10분 캐시)
+        const _RANK_CACHE_KEY = 'lifeGame_rankCache';
+        const _RANK_CACHE_TTL = 10 * 60 * 1000; // 10분
         window._fbLoadRanking = async function() {
             try {
+                // 캐시 확인
+                const cached = localStorage.getItem(_RANK_CACHE_KEY);
+                if (cached) {
+                    const { ts, data } = JSON.parse(cached);
+                    if (Date.now() - ts < _RANK_CACHE_TTL) return data;
+                }
+                // 캐시 만료 or 없음 → Firestore에서 읽기
                 const q = query(collection(db, "life_rankings"), orderBy("score", "desc"), limit(100));
                 const snap = await getDocs(q);
-                return snap.docs.map(d => d.data());
+                const data = snap.docs.map(d => d.data());
+                localStorage.setItem(_RANK_CACHE_KEY, JSON.stringify({ ts: Date.now(), data }));
+                return data;
             } catch(e) {
                 console.warn("랭킹 로드 실패:", e);
+                // Firestore 실패 시 캐시라도 반환
+                try {
+                    const cached = localStorage.getItem(_RANK_CACHE_KEY);
+                    if (cached) return JSON.parse(cached).data;
+                } catch(_) {}
                 return [];
             }
         };
@@ -1245,7 +1261,7 @@ const _safeName = (entry.name || '').replace(/[-/\\.#$\[\]* ]/g, '').trim().slic
         };
 
         let earnedBadges = [];
-        let inventory = { "모종삽": 0, "뜰채": 3, "영양제": 10, "관찰 노트": 10, "전문 채집도구": 0 };
+        let inventory = { "모종삽": 0, "뜰채": 3, "영양제": 10, "관찰 노트": 10, "배양접시": 0, "전문 채집도구": 0 };
         let pLevel = 1, pExp = 0, maxExp = 100;
         // 동명이인 구분용 고유 ID (첫 실행 시 생성 후 localStorage에 영구 저장)
         let playerUID = localStorage.getItem('plantGame_uid');
@@ -1275,8 +1291,8 @@ const _safeName = (entry.name || '').replace(/[-/\\.#$\[\]* ]/g, '').trim().slic
 
         /* ========== 파이널 퀴즈 & 엔딩 시스템 ========== */
         function startFinalQuiz() {
-            const habitats     = ['들판','물속','물가','사막','고산','바닷가','열대','식충식물원','숲'];
-            const habitatEmoji = {'들판':'🌼','물속':'🌿','물가':'🪷','사막':'🏜️','고산':'🏔️','바닷가':'🌊','열대':'🌴','식충식물원':'🪴','숲':'🌲'};
+            const habitats     = ['들판','물속','물가','사막','고산','바닷가','열대','식충식물원','숲','균류 서식지','원생생물 서식지','세균 서식지'];
+            const habitatEmoji = {'들판':'🌼','물속':'🌿','물가':'🪷','사막':'🏜️','고산':'🏔️','바닷가':'🌊','열대':'🌴','식충식물원':'🪴','숲':'🌲','균류 서식지':'🍄','원생생물 서식지':'🔬','세균 서식지':'🦠'};
             finalQuizQuestions = [];
             habitats.forEach(hab => {
                 const animals = Object.entries(animalDB).filter(([, v]) => v.habitat === hab);
@@ -1897,11 +1913,11 @@ const _safeName = (entry.name || '').replace(/[-/\\.#$\[\]* ]/g, '').trim().slic
                 { id:'pr2', label:'광합성하는 원생생물 — 해캄·유글레나 채집',
                   story:'🔬 광합성 연구소예요! <b>해캄</b>과 <b>유글레나</b>는 원생생물인데도 엽록체가 있어 광합성을 해요. 두 종을 채집해다 줄 수 있어요?',
                   rewardStory:'대단해요! 🌿 원생생물이지만 광합성을 한다는 점에서 식물과 비슷해요. 이런 연구가 식물의 기원을 밝히는 데 도움이 된답니다!',
-                  type:'catch_any', targets:["해캄","유글레나"], count:2, exp:350, rewardItem:{'뜰채':3} },
+                  type:'catch_any', targets:["해캄","유글레나"], count:2, exp:350, rewardItem:{'배양접시':3} },
                 { id:'pr3', label:'원생생물 세계 완전 탐사 — 5종 채집',
                   story:'🔬 미생물학자: 이 슬라이드 속 원생생물 5종을 모두 발견해 줄 수 있어요? 현미경으로만 볼 수 있는 신비로운 세계예요!',
                   rewardStory:'🏆 완벽해요! 5종 채집 완료! 원생생물은 동물도 식물도 균류도 아닌 독자적인 생물 왕국이에요. 이제 현미경 세계의 전문가예요!',
-                  type:'catch_any', targets:["짚신벌레","아메바","해캄","유글레나","규조류"], count:5, exp:800, rewardItem:{'전문 채집도구':1,'영양제':5} },
+                  type:'catch_any', targets:["짚신벌레","아메바","해캄","유글레나","규조류"], count:5, exp:800, rewardItem:{'전문 채집도구':1,'배양접시':3} },
             ],
             bacteria: [
                 { id:'b1', label:'세균 모양 3총사 — 구균·간균·나선균 채집',
@@ -1915,7 +1931,7 @@ const _safeName = (entry.name || '').replace(/[-/\\.#$\[\]* ]/g, '').trim().slic
                 { id:'b3', label:'세균 세계 완전 탐사 — 8종 채집',
                   story:'🦠 미생물학자: 배양접시 속 세균 8종을 모두 발견해 줄 수 있어요? 눈에 보이지 않지만 세상에서 가장 많은 생물이 세균이에요!',
                   rewardStory:'🏆 대단해요! 세균 8종 채집 완료! 지구 생명체의 역사에서 세균이 가장 먼저 등장했어요. 가장 오래된 생물의 왕국을 탐험한 거예요!',
-                  type:'catch_any', targets:["구균","간균","나선균","유산균","대장균","살모넬라균","헬리코박터","황색포도상구균"], count:8, exp:1100, rewardItem:{'전문 채집도구':1,'모종삽':5} },
+                  type:'catch_any', targets:["구균","간균","나선균","유산균","대장균","살모넬라균","헬리코박터","황색포도상구균"], count:8, exp:1100, rewardItem:{'전문 채집도구':1,'배양접시':5} },
             ],
         };
 
@@ -2064,9 +2080,10 @@ const _safeName = (entry.name || '').replace(/[-/\\.#$\[\]* ]/g, '').trim().slic
                     const sv = sData.inventory || {};
                     inventory = {
                         "모종삽":      sv["모종삽"]      ?? 0,
-                        "뜰채":      sv["뜰채"]      ?? 3,   // 구세이브에 없으면 3개 지급
+                        "뜰채":      sv["뜰채"]      ?? 3,
                         "영양제": sv["영양제"] ?? 10,
                         "관찰 노트": sv["관찰 노트"] ?? 10,
+                        "배양접시": sv["배양접시"] ?? 0,
                         "전문 채집도구": sv["전문 채집도구"] ?? 0,
                     };
                     earnedBadges = sData.earnedBadges || [];
@@ -2510,7 +2527,9 @@ const _safeName = (entry.name || '').replace(/[-/\\.#$\[\]* ]/g, '').trim().slic
             else if (lv === 3) { inventory["뜰채"] += 5; inventory["영양제"] += 3; inventory["관찰 노트"] += 3; rewards = ["뜰채 ×5", "영양제 ×3", "관찰 노트 ×3"]; }
             else if (lv === 4) { inventory["모종삽"] += 5; inventory["뜰채"] += 3; rewards = ["모종삽 ×5", "뜰채 ×3"]; }
             else if (lv === 5) { inventory["전문 채집도구"] += 1; inventory["모종삽"] += 5; inventory["뜰채"] += 3; rewards = ["전문 채집도구 ×1", "모종삽 ×5", "뜰채 ×3"]; }
-            else if (lv % 3 === 0) { inventory["전문 채집도구"] += 1; inventory["모종삽"] += 3; inventory["뜰채"] += 2; rewards = ["전문 채집도구 ×1", "모종삽 ×3", "뜰채 ×2"]; }
+            else if (lv === 8) { inventory["배양접시"] += 5; inventory["관찰 노트"] += 3; rewards = ["배양접시 ×5", "관찰 노트 ×3"]; }
+            else if (lv === 10) { inventory["배양접시"] += 5; inventory["영양제"] += 3; rewards = ["배양접시 ×5", "영양제 ×3"]; }
+            else if (lv % 3 === 0) { inventory["전문 채집도구"] += 1; inventory["모종삽"] += 3; inventory["뜰채"] += 2; inventory["배양접시"] += 2; rewards = ["전문 채집도구 ×1", "모종삽 ×3", "뜰채 ×2", "배양접시 ×2"]; }
             else { inventory["모종삽"] += 3; inventory["뜰채"] += 2; rewards = ["모종삽 ×3", "뜰채 ×2"]; }
             if (rewards.length) {
                 setTimeout(() => msg(`🎁 <b>레벨 ${lv} 달성 보상:</b> ${rewards.join(' · ')}`), 600);
@@ -2962,14 +2981,20 @@ const _safeName = (entry.name || '').replace(/[-/\\.#$\[\]* ]/g, '').trim().slic
             if (px === 7 || px === 8) return;
 
             // 보스(희귀식물) 조우: 맵당 0.1% 확률
-            const bossEncMap = {'underground':'물부추','pond':'가시연꽃','sea':'__sea__','jungle':'광릉요강꽃','deepsea':'한란','desert':'금호선인장','polar':'한계령풀','carnivore':'자주땅귀개','garden':'매화마름'};
+            const bossEncMap = {'underground':'물부추','pond':'가시연꽃','sea':'__sea__','jungle':'광릉요강꽃','deepsea':'한란','desert':'금호선인장','polar':'한계령풀','carnivore':'자주땅귀개','garden':'매화마름','fungi':'__fungi__','protist':'__protist__','bacteria':'방선균'};
             let bossName = bossEncMap[mapName];
-            if (bossName === '__sea__') bossName = Math.random() < 0.5 ? '풍란' : '나도풍란';
-            // ★ 그 맵의 일반종을 모두 잡으면 희귀종 보스 등장 확률 대폭 상승 (0.1% → 4%)
-            const _habKoBoss = { garden:'들판', underground:'물속', pond:'물가', desert:'사막', polar:'고산', sea:'바닷가', deepsea:'열대', carnivore:'식충식물원', jungle:'숲' }[mapName];
+            if (bossName === '__sea__')    bossName = Math.random() < 0.5 ? '풍란' : '나도풍란';
+            if (bossName === '__fungi__')  bossName = Math.random() < 0.5 ? '트러플버섯' : '동충하초';
+            if (bossName === '__protist__') bossName = Math.random() < 0.5 ? '볼복스' : '야광충';
+            // ★ 그 맵의 일반종을 모두 잡으면 희귀종 보스 등장 확률 대폭 상승 + 레벨에 따라 추가 보정
+            const _habKoBoss = { garden:'들판', underground:'물속', pond:'물가', desert:'사막', polar:'고산', sea:'바닷가', deepsea:'열대', carnivore:'식충식물원', jungle:'숲', fungi:'균류 서식지', protist:'원생생물 서식지', bacteria:'세균 서식지' }[mapName];
             const _mapNormalsDone = _habKoBoss && Object.values(animalDB).filter(d => d.habitat === _habKoBoss && !d.isBoss).every(d => d.isCaught);
             const _bossNotCaught = bossName && animalDB[bossName] && !animalDB[bossName].isCaught;
-            const _bossRate = (_mapNormalsDone && _bossNotCaught) ? 0.04 : 0.001;
+            // 레벨 10 → +1단계, 레벨 15 → +2단계 확률 상승
+            const _lvTier = pLevel >= 15 ? 2 : pLevel >= 10 ? 1 : 0;
+            const _bossRate = (_mapNormalsDone && _bossNotCaught)
+                ? (0.04 + _lvTier * 0.02)   // 4% → Lv10:6% → Lv15:8%
+                : (0.001 + _lvTier * 0.001); // 0.1% → Lv10:0.2% → Lv15:0.3%
             if (bossName && animalDB[bossName] && (reEncounterMode || !animalDB[bossName].isCaught) && Math.random() < _bossRate) { battle(bossName); return; }
 
             // ── 신규 추가 종: 기존 확률 체인을 건드리지 않는 pre-roll 방식 ──
@@ -3016,18 +3041,13 @@ const _safeName = (entry.name || '').replace(/[-/\\.#$\[\]* ]/g, '').trim().slic
                 a = inv[Math.floor(ran * inv.length)];
             }
             else if (mapName === 'fungi' && (t === 36 || t === 37)) {
-                if (ran < 0.04) a = "트러플버섯";
-                else if (ran < 0.08) a = "동충하초";
-                else a = ran < 0.26 ? "느타리버섯" : (ran < 0.44 ? "팽이버섯" : (ran < 0.60 ? "표고버섯" : (ran < 0.73 ? "곰팡이" : (ran < 0.84 ? "푸른곰팡이" : (ran < 0.93 ? "효모" : "붉은빵곰팡이")))));
+                a = ran < 0.23 ? "느타리버섯" : (ran < 0.44 ? "팽이버섯" : (ran < 0.62 ? "표고버섯" : (ran < 0.75 ? "곰팡이" : (ran < 0.85 ? "푸른곰팡이" : (ran < 0.93 ? "효모" : "붉은빵곰팡이")))));
             }
             else if (mapName === 'protist' && (t === 38 || t === 39)) {
-                if (ran < 0.05) a = "볼복스";
-                else if (ran < 0.10) a = "야광충";
-                else a = ran < 0.28 ? "짚신벌레" : (ran < 0.46 ? "아메바" : (ran < 0.64 ? "해캄" : (ran < 0.82 ? "유글레나" : "규조류")));
+                a = ran < 0.26 ? "짚신벌레" : (ran < 0.46 ? "아메바" : (ran < 0.64 ? "해캄" : (ran < 0.82 ? "유글레나" : "규조류")));
             }
             else if (mapName === 'bacteria' && (t === 40 || t === 41)) {
-                if (ran < 0.05) a = "방선균";
-                else a = ran < 0.17 ? "구균" : (ran < 0.29 ? "간균" : (ran < 0.41 ? "나선균" : (ran < 0.53 ? "유산균" : (ran < 0.64 ? "대장균" : (ran < 0.76 ? "살모넬라균" : (ran < 0.88 ? "헬리코박터" : "황색포도상구균"))))));
+                a = ran < 0.18 ? "구균" : (ran < 0.34 ? "간균" : (ran < 0.48 ? "나선균" : (ran < 0.60 ? "유산균" : (ran < 0.71 ? "대장균" : (ran < 0.81 ? "살모넬라균" : (ran < 0.90 ? "헬리코박터" : "황색포도상구균"))))));
             }
 
             // 재조우 모드 OFF면 이미 잡은 동물 스킵
@@ -3615,7 +3635,11 @@ if (isReviewBattle && isShinyBattle) {
             // 희귀(보스) - 전문 채집도구
             const rare = ['광릉요강꽃','한란','풍란'];
             if (rare.includes(name)) return '희귀';
-            // 나머지 모두 육상 (모종삽)
+            // 원생생물 + 세균 (배양접시)
+            const microbe = ['짚신벌레','아메바','해캄','유글레나','규조류','볼복스','야광충',
+                             '구균','간균','나선균','유산균','대장균','살모넬라균','헬리코박터','황색포도상구균','방선균'];
+            if (microbe.includes(name)) return '미생물';
+            // 나머지 모두 육상 (모종삽) — 균류 포함
             return '육상';
         }
 
@@ -3624,8 +3648,9 @@ if (isReviewBattle && isShinyBattle) {
             const t = getAnimalType(animalName);
             if (itemName === '모종삽') return t === '육상' || t === '희귀';
             if (itemName === '뜰채')   return t === '수생';
-            if (itemName === '영양제') return true;   // 분석도 회복
-            if (itemName === '관찰 노트') return true; // 힌트 제공
+            if (itemName === '배양접시') return t === '미생물';
+            if (itemName === '영양제') return true;
+            if (itemName === '관찰 노트') return true;
             return false;
         }
         // ─────────────────────────────────────────────────────────────
@@ -3689,7 +3714,7 @@ if (isReviewBattle && isShinyBattle) {
             const field = document.querySelector('.battle-field');
             const ball = document.createElement('div');
             ball.className = 'ball-throw';
-            const ballEmoji = itemName === '전문 채집도구' ? '⭐' : itemName === '뜰채' ? '🪣' : itemName === '영양제' ? '💧' : itemName === '관찰 노트' ? '📒' : '🌱';
+            const ballEmoji = itemName === '전문 채집도구' ? '⭐' : itemName === '뜰채' ? '🪣' : itemName === '배양접시' ? '🧫' : itemName === '영양제' ? '💧' : itemName === '관찰 노트' ? '📒' : '🌱';
             ball.innerText = ballEmoji;
             if (field) field.appendChild(ball);
             setTimeout(() => { if (ball.parentNode) ball.parentNode.removeChild(ball); }, 500);
@@ -3712,15 +3737,17 @@ if (isReviewBattle && isShinyBattle) {
                 catchRate = baseCatchRate + levelBonus;
 
                 if (itemName === "전문 채집도구") { catchRate = isBossEncounter ? 0.8 : 1.0; }
+                if (itemName === "배양접시" && checkItemEffective("배양접시", curA)) { catchRate = Math.min(1.0, catchRate + 0.3); }
 
-                const waitText = itemName === '뜰채' ? '수면을 훑는다...' : '조심스럽게 관찰 중...';
+                const waitText = itemName === '뜰채' ? '수면을 훑는다...' : itemName === '배양접시' ? '배양접시에 담는다...' : '조심스럽게 관찰 중...';
                 document.getElementById('battle-text').innerText = waitText;
 
                 setTimeout(() => {
                     if (Math.random() < catchRate) {
                         res(true); 
                     } else {
-                        document.getElementById('battle-text').innerText = "앗! 아깝다!\n식물이 사라졌다!";
+                        const _escapeText = getAnimalType(curA) === '미생물' ? "앗! 아깝다!\n생물이 사라졌다!" : "앗! 아깝다!\n식물이 사라졌다!";
+                        document.getElementById('battle-text').innerText = _escapeText;
                         if (enemySprite) enemySprite.style.opacity = "0";
 
                         setTimeout(() => {
@@ -3922,9 +3949,12 @@ if (isReviewBattle && isShinyBattle) {
                 'deepsea':    ["야자나무","열대 수련","바나나","맹그로브"],
                 'carnivore':  ["파리지옥","끈끈이주걱","네펜데스","통발","벌레잡이제비꽃"],
                 'jungle':     ["소나무","단풍나무","고사리","참나무","은행나무","벚나무","떡갈나무","산철쭉","이끼","진달래","감나무","대나무","밤나무"],
-                'hiddenMap':  ["돼지풀","단풍잎돼지풀","가시박","서양등골나물","양미역취","환삼덩굴"]
+                'hiddenMap':  ["돼지풀","단풍잎돼지풀","가시박","서양등골나물","양미역취","환삼덩굴"],
+                'fungi':      ["느타리버섯","팽이버섯","표고버섯","곰팡이","푸른곰팡이","효모","붉은빵곰팡이","트러플버섯","동충하초"],
+                'protist':    ["짚신벌레","아메바","해캄","유글레나","규조류","볼복스","야광충"],
+                'bacteria':   ["구균","간균","나선균","유산균","대장균","살모넬라균","헬리코박터","황색포도상구균","방선균"]
             };
-            const mapKo = {'garden':'들판','underground':'물속','pond':'물가','desert':'사막','polar':'고산','sea':'바닷가','deepsea':'열대','carnivore':'식충식물원','jungle':'숲','hiddenMap':'⚠️교란종 구역'};
+            const mapKo = {'garden':'들판','underground':'물속','pond':'물가','desert':'사막','polar':'고산','sea':'바닷가','deepsea':'열대','carnivore':'식충식물원','jungle':'숲','hiddenMap':'⚠️교란종 구역','fungi':'🍄균류','protist':'🔬원생생물','bacteria':'🦠세균'};
             const list = mapAnimals[mapName];
             const prog = document.getElementById('map-progress');
             if (!list || !prog) { if (prog) prog.style.display = 'none'; return; }
@@ -3953,7 +3983,7 @@ if (isReviewBattle && isShinyBattle) {
             const d = animalDB[k];
             const content = document.getElementById('dex-card-content');
             if (!d.isCaught) {
-                content.innerHTML = `<div class="dex-card-unknown">❓<br><br>아직 발견하지 못한 식물이에요!<br>야생에서 찾아보세요.</div>`;
+                content.innerHTML = `<div class="dex-card-unknown">❓<br><br>아직 발견하지 못한 생물이에요!<br>탐험하며 찾아보세요.</div>`;
             } else {
                 const conserve = d.isBoss ? '🔴 멸종위기종' : '🟢 일반';
                 let wrongCount = 0;
@@ -4204,7 +4234,7 @@ if (isReviewBattle && isShinyBattle) {
                 localStorage.clear();
                 if (_rankBak2) localStorage.setItem('plantGame_rankings', _rankBak2);
                 Object.values(animalDB).forEach(d => d.isCaught = false);
-                inventory = { "모종삽": 0, "뜰채": 3, "영양제": 10, "관찰 노트": 10, "전문 채집도구": 0 };
+                inventory = { "모종삽": 0, "뜰채": 3, "영양제": 10, "관찰 노트": 10, "배양접시": 0, "전문 채집도구": 0 };
                 pLevel = 1; pExp = 0; maxExp = 100; earnedBadges = []; completedQuests = new Set(); questProgress = {}; saveQuestState();
                 mapName = 'lab'; px = 7; py = 12; charDir = 0; curMap = lab;
                 isTutorialDone = false;
