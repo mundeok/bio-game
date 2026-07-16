@@ -753,9 +753,8 @@
                 // Firestore 문서 ID 금지 문자(/ \ . # $ [ ] * 제어문자) 제거
 const _safeName = (entry.name || '').replace(/[-/\\.#$\[\]* ]/g, '').trim().slice(0, 60);                if (!_safeName) return;
                 const ref = doc(db, "life_rankings", _safeName);
-                const existing = await getDoc(ref);
-                // ③ 기존 최고 점수보다 낮으면 덮어쓰지 않음
-                if (existing.exists() && existing.data().score >= entry.score) return;
+                // ③ 저장 전 읽기(getDoc) 제거 → 읽기 쿼터가 바닥나도 저장 가능.
+                //    덮어쓰기 방지(최고점 비교)는 클라이언트 localStorage에서 처리하므로 여기선 바로 저장.
                 await setDoc(ref, entry);
             } catch(e) { console.warn("랭킹 저장 실패:", e); }
         };
@@ -1623,11 +1622,13 @@ const _safeName = (entry.name || '').replace(/[-/\\.#$\[\]* ]/g, '').trim().slic
         }
 
         // ── 랭킹 저장 최적화: 점수 상승 시에만 + 디바운스로 서버 쓰기 최소화 (무료 쿼터 절약) ──
-        let _rankLastScore = -1, _rankSyncTimer = null, _rankPendingEntry = null;
+        let _rankLastScore = parseInt(localStorage.getItem('lifeGame_bestSynced') || '-1', 10) || -1;
+        let _rankSyncTimer = null, _rankPendingEntry = null;
         function _flushRankingSync() {
             clearTimeout(_rankSyncTimer); _rankSyncTimer = null;
             if (_rankPendingEntry && window._fbSaveRanking) {
                 _rankLastScore = _rankPendingEntry.score;
+                try { localStorage.setItem('lifeGame_bestSynced', String(_rankLastScore)); } catch(_) {}
                 window._fbSaveRanking(_rankPendingEntry);
                 _rankPendingEntry = null;
             }
