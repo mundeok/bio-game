@@ -791,6 +791,64 @@
         .rank-close-btn { width:100%; padding:14px; background:#1e3a5f; color:#7dd3fc; border:2px solid #3b82f6; border-radius:10px; font-size:16px; cursor:pointer; font-family:inherit; margin-top:4px; }
         .rank-close-btn:active { background:#2d5180; }
         .rank-divider { border:none; border-top:1px solid #1e293b; margin:2px 0; }
+
+        /* 전시관 관련 스타일 */
+        @keyframes shinyGlowBorder {
+            0%, 100% { box-shadow: 0 0 4px #fbbf24, inset 0 0 4px #fbbf24; border-color: #fbbf24; }
+            50% { box-shadow: 0 0 15px #f59e0b, inset 0 0 10px #f59e0b; border-color: #f59e0b; }
+        }
+        .trophy-item {
+            aspect-ratio: 1;
+            background: #fef9c3;
+            border: 3px solid #78350f;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+        }
+        .trophy-item.obtained {
+            background: #fef08a;
+            animation: shinyGlowBorder 2s infinite ease-in-out;
+        }
+        .trophy-item.obtained .trophy-icon {
+            font-size: clamp(20px, 4vmin, 28px);
+            filter: sepia(1) saturate(6) hue-rotate(12deg) brightness(1.3);
+        }
+        .trophy-item.locked {
+            background: #d97706;
+            opacity: 0.45;
+        }
+        .trophy-item.locked .trophy-icon {
+            font-size: clamp(20px, 4vmin, 28px);
+            filter: grayscale(1) brightness(0.6);
+        }
+        .trophy-tooltip {
+            position: absolute;
+            bottom: -3px;
+            left: 50%;
+            transform: translate(-50%, 100%);
+            background: rgba(0,0,0,0.85);
+            color: #fff;
+            font-size: 10px;
+            padding: 3px 6px;
+            border-radius: 4px;
+            white-space: nowrap;
+            display: none;
+            z-index: 100;
+        }
+        .trophy-item:hover .trophy-tooltip {
+            display: block;
+        }
+
+        .tile-cabinet { background-color: #854d0e; border: 2px solid #b45309 !important; position: relative; }
+        .tile-cabinet::after { content: '🏆'; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 70%; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.4)); animation: pulse 1.5s infinite; }
+
+        .dex-sprite-box { cursor: zoom-in !important; transition: transform 0.15s !important; }
+        .dex-sprite-box:active { transform: scale(0.95) !important; }
     </style>
     <!-- Firebase SDK -->
     <script type="module">
@@ -953,6 +1011,7 @@ const _safeName = (entry.name || '').replace(/[-/\\.#$\[\]* ]/g, '').trim().slic
 <div class="map-ui-bottom">
                 <div class="message-box-map" id="msg-box">맵 터치 또는 방향키로 이동하세요!</div>
                 <div class="ui-buttons-container">
+                    <div class="btn-ui" id="cabinet-btn" style="background:#fbbf24 !important; display:none;" onclick="openShinyTrophyCabinet()">🔍 조사하기</div>
                     <div class="btn-ui pokedex-btn" onclick="openPokedex()">📖 도감</div>
                     <div class="btn-ui" id="hard-mode-btn" onclick="toggleHardMode()">🔬 박사</div>
                     <div class="btn-ui" id="reenc-btn" onclick="toggleReEncounter()">🔁 재조우</div>
@@ -1046,7 +1105,7 @@ const _safeName = (entry.name || '').replace(/[-/\\.#$\[\]* ]/g, '').trim().slic
                     <div class="dex-list" id="dex-list"></div>
                     <div class="dex-detail-view" id="dex-detail">
                         <div class="dex-top-row">
-                            <div class="dex-sprite-box">
+                            <div class="dex-sprite-box" onclick="zoomPokedexImage()">
                                 <div id="dex-image" class="dex-pixel-art"></div>
                                 <span id="dex-no">No. 000</span>
                             </div>
@@ -1130,6 +1189,31 @@ const _safeName = (entry.name || '').replace(/[-/\\.#$\[\]* ]/g, '').trim().slic
                 <button id="modal-confirm-yes" style="padding:14px 28px; background:#ef4444; color:white; border:5px solid #1a1a1a; border-radius:10px; font-size:clamp(16px,4vmin,22px); font-family:'NeoDunggeunmo',monospace; cursor:pointer; box-shadow:0 4px #1a1a1a;">예</button>
                 <button id="modal-confirm-no" style="padding:14px 28px; background:#64748b; color:white; border:5px solid #1a1a1a; border-radius:10px; font-size:clamp(16px,4vmin,22px); font-family:'NeoDunggeunmo',monospace; cursor:pointer; box-shadow:0 4px #1a1a1a;">아니요</button>
             </div>
+        </div>
+    </div>
+
+    <!-- ===== 도감 이미지 확대 오버레이 ===== -->
+    <div id="pokedex-zoom-overlay" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.85); z-index:2000; justify-content:center; align-items:center;" onclick="closePokedexZoom()">
+        <div class="zoom-container" style="background:#fff; border:8px solid #1a1a1a; border-radius:16px; padding:15px; text-align:center; position:relative; box-shadow:0 10px 25px rgba(0,0,0,0.5);" onclick="event.stopPropagation()">
+            <div id="pokedex-zoom-image" style="width:min(300px, 70vw); height:min(300px, 70vw); background-size:contain; background-repeat:no-repeat; background-position:center; image-rendering:pixelated; margin:0 auto 10px;"></div>
+            <div id="pokedex-zoom-name" style="font-size:22px; font-weight:bold; font-family:'NeoDunggeunmo',monospace; color:#1a1a1a; margin-bottom:12px;">이름</div>
+            <button onclick="closePokedexZoom()" style="padding:8px 24px; background:#ef4444; color:#fff; border:4px solid #1a1a1a; border-radius:8px; font-size:16px; cursor:pointer; font-weight:bold; font-family:'NeoDunggeunmo',monospace; box-shadow:0 3px #1a1a1a;">✕ 닫기</button>
+        </div>
+    </div>
+
+    <!-- ===== 색다른 표본 전시관 오버레이 ===== -->
+    <div id="shiny-trophy-overlay" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.95); z-index:900; justify-content:center; align-items:center;">
+        <div class="trophy-container" style="width:min(600px, 95vw); height:min(550px, 90vh); background:#854d0e; border:8px solid #3f2c06; border-radius:16px; display:flex; flex-direction:column; padding:15px; box-shadow:0 0 30px rgba(251,191,36,0.5); font-family:'NeoDunggeunmo',monospace;">
+            <div class="trophy-header" style="text-align:center; font-size:clamp(16px, 4vmin, 24px); font-weight:bold; color:#fef08a; border-bottom:4px solid #3f2c06; padding-bottom:8px;">
+                ✨ 색다른 표본 전시관 ✨
+            </div>
+            <div class="trophy-stats" id="trophy-stats-text" style="text-align:center; font-size:14px; color:#fef9c3; margin:8px 0;">
+                전체 수집: 0 / 0마리
+            </div>
+            <div class="trophy-grid" id="trophy-grid-list" style="flex:1; background:#fefcbf; border:4px solid #3f2c06; border-radius:8px; display:grid; grid-template-columns:repeat(auto-fill, minmax(72px, 1fr)); gap:10px; padding:12px; overflow-y:auto;">
+                <!-- Javascript가 렌더링 -->
+            </div>
+            <button class="t-btn" onclick="closeShinyTrophyCabinet()" style="margin-top:12px; background:#451a03; color:#fef08a; border:3px solid #3f2c06; border-radius:8px; padding:10px; font-size:16px; cursor:pointer; font-weight:bold; font-family:inherit;">✕ 전시관 닫기</button>
         </div>
     </div>
 
@@ -1404,6 +1488,7 @@ const _safeName = (entry.name || '').replace(/[-/\\.#$\[\]* ]/g, '').trim().slic
         let isBossEncounter = false;
         let isShinyBattle   = false;
         let isReviewBattle  = false; // ★ 복습 배틀 (이미 잡은 동물)
+        let isRivalBattle   = false;
         let shinyDB = {};            // { "동물명": true } 색다른 표본 포획 기록
         let battleStartedAsCaught = false; // 배틀 시작 시점에 이미 잡은 상태였는지
         let battleCorrectCount = 0;
@@ -1420,6 +1505,218 @@ const _safeName = (entry.name || '').replace(/[-/\\.#$\[\]* ]/g, '').trim().slic
         let observeUsedInBattle = false;
         let isObserveBuffActive = false;
         let finalQuizQuestions = [], finalQuizIndex = 0, finalQuizScore = 0, finalQuizBestScore = 0;
+
+        /* ========== 레벨 기반 확률 및 전시관/라이벌 배틀 함수 ========== */
+        function getDynamicEncounterRate() {
+            return Math.min(0.10, Math.max(0.02, pLevel * 0.01));
+        }
+
+        function showTrophyCabinetButton(active) {
+            const btn = document.getElementById('cabinet-btn');
+            if (btn) btn.style.display = active ? 'block' : 'none';
+        }
+
+        function openShinyTrophyCabinet() {
+            document.getElementById('map-view').style.display = 'none';
+            document.getElementById('shiny-trophy-overlay').style.display = 'flex';
+            renderTrophyCabinet();
+        }
+
+        function closeShinyTrophyCabinet() {
+            document.getElementById('shiny-trophy-overlay').style.display = 'none';
+            document.getElementById('map-view').style.display = 'flex';
+        }
+
+        function renderTrophyCabinet() {
+            const grid = document.getElementById('trophy-grid-list');
+            const stats = document.getElementById('trophy-stats-text');
+            if (!grid || !stats) return;
+            grid.innerHTML = '';
+
+            const allAnimals = Object.keys(animalDB);
+            let shinyCount = 0;
+            
+            allAnimals.forEach(k => {
+                const d = animalDB[k];
+                const isObtained = !!shinyDB[k];
+                if (isObtained) shinyCount++;
+
+                const item = document.createElement('div');
+                item.className = 'trophy-item ' + (isObtained ? 'obtained' : 'locked');
+                
+                const icon = document.createElement('div');
+                icon.className = 'trophy-icon';
+                icon.innerText = isObtained ? d.icon : '❓';
+                item.appendChild(icon);
+
+                const label = document.createElement('span');
+                label.style.cssText = 'font-size:9px; margin-top:2px; font-weight:bold; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%;';
+                label.innerText = isObtained ? k : '???';
+                item.appendChild(label);
+
+                // Tooltip
+                const tooltip = document.createElement('div');
+                tooltip.className = 'trophy-tooltip';
+                tooltip.innerText = isObtained ? `✨ 색다른 ${k} (클릭 시 사진 확대)` : '미발견 색다른 표본';
+                item.appendChild(tooltip);
+
+                if (isObtained) {
+                    item.onclick = () => {
+                        zoomShinyImage(k);
+                    };
+                }
+
+                grid.appendChild(item);
+            });
+
+            stats.innerText = `전체 수집: ${shinyCount} / ${allAnimals.length}마리 (수집 진행률: ${Math.round(shinyCount/allAnimals.length*100)}%)`;
+        }
+
+        function zoomPokedexImage() {
+            const nameEl = document.getElementById('dex-name');
+            if (!nameEl || nameEl.innerText === "???") return; 
+            const animalName = nameEl.innerText;
+            
+            // 발견 여부 재검증 (d.isCaught)
+            if (!animalDB[animalName] || !animalDB[animalName].isCaught) return;
+
+            const imgUrl = `static/${fullFileMap[animalName]}`;
+            
+            const zoomImage = document.getElementById('pokedex-zoom-image');
+            const zoomName = document.getElementById('pokedex-zoom-name');
+            const overlay = document.getElementById('pokedex-zoom-overlay');
+            
+            if (zoomImage && zoomName && overlay) {
+                zoomImage.style.backgroundImage = `url('${imgUrl}')`;
+                zoomName.innerText = animalName + (shinyDB[animalName] ? ' ✨(색다른 표본)' : '');
+                overlay.style.display = 'flex';
+            }
+        }
+
+        function closePokedexZoom() {
+            const overlay = document.getElementById('pokedex-zoom-overlay');
+            if (overlay) overlay.style.display = 'none';
+            // 필터 초기화
+            const zoomImage = document.getElementById('pokedex-zoom-image');
+            if (zoomImage) zoomImage.style.filter = "";
+        }
+
+        function zoomShinyImage(animalName) {
+            if (!animalDB[animalName] || !shinyDB[animalName]) return;
+
+            const imgUrl = `static/${fullFileMap[animalName]}`;
+            
+            const zoomImage = document.getElementById('pokedex-zoom-image');
+            const zoomName = document.getElementById('pokedex-zoom-name');
+            const overlay = document.getElementById('pokedex-zoom-overlay');
+            
+            if (zoomImage && zoomName && overlay) {
+                zoomImage.style.backgroundImage = `url('${imgUrl}')`;
+                // 이로치 필터 적용
+                zoomImage.style.filter = "sepia(1) saturate(6) hue-rotate(12deg) brightness(1.3)";
+                zoomName.innerText = `✨ 색다른 ${animalName} ✨`;
+                overlay.style.display = 'flex';
+            }
+        }
+
+        function rivalBattle() {
+            clearBattleRuntimeState();
+            isRivalBattle = true;
+            locked = true;
+            stg = 0;
+            hp = 100;
+            battleCorrectCount = 0;
+
+            const rivals = [
+                { name: '👦 라이벌 민수', sprite: 'static/rival.jpg' },
+                { name: '👧 과학부 수진', sprite: 'static/rival.jpg' }
+            ];
+            const curRival = rivals[Math.floor(Math.random() * rivals.length)];
+            curA = curRival.name; 
+
+            const fl = document.getElementById('encounter-flash');
+            if (fl) {
+                fl.style.background = '#dc2626';
+                fl.style.transition = 'none'; fl.style.opacity = '1'; fl.style.display = 'block';
+                setTimeout(() => { fl.style.transition = 'opacity 0.6s'; fl.style.opacity = '0'; setTimeout(() => { fl.style.display = 'none'; fl.style.background = '#fff'; }, 600); }, 300);
+            }
+            const gc = document.querySelector('.game-container');
+            gc.classList.remove('boss-shake'); void gc.offsetWidth; gc.classList.add('boss-shake');
+            setTimeout(() => gc.classList.remove('boss-shake'), 600);
+
+            // 복습 퀴즈 선정: 전체 동물 데이터베이스에서 무작위 5개 가져옴
+            const allQs = [];
+            Object.values(animalDB).forEach(animal => {
+                if (animal.q) {
+                    animal.q.forEach(q => allQs.push(q));
+                }
+            });
+            allQs.sort(() => Math.random() - 0.5);
+            currentBattleQuizzes = allQs.slice(0, 5);
+
+            document.getElementById('map-view').style.display = 'none';
+            document.getElementById('battle-view').style.display = 'flex';
+
+            const field = document.querySelector('.battle-field');
+            field.className = 'battle-field ' + mapName;
+            
+            const container = document.querySelector('.battle-container');
+            container.classList.add('is-boss');
+
+            const enemySprite = document.getElementById('enemy-sprite');
+            enemySprite.innerText = "";
+            enemySprite.style.backgroundImage = `url('${curRival.sprite}')`;
+            enemySprite.style.opacity = '1';
+            enemySprite.classList.remove('enemy-entrance', 'enemy-floating', 'monster-hit', 'monster-caught');
+            void enemySprite.offsetWidth;
+            enemySprite.classList.add('enemy-entrance');
+            setTimeout(() => { enemySprite.classList.remove('enemy-entrance'); enemySprite.classList.add('enemy-floating'); }, 820);
+
+            document.getElementById('enemy-name').innerText = curRival.name;
+
+            const enemyHp = document.getElementById('enemy-hp');
+            if (enemyHp) {
+                enemyHp.style.width = '100%';
+                enemyHp.style.background = '#22c55e';
+            }
+            document.getElementById('enemy-hp-panel').style.display = 'none';
+            document.getElementById('player-hp-panel').style.display = 'none';
+            document.getElementById('action-menu').style.display = 'none';
+            document.getElementById('quiz-box').style.display = 'none';
+            _unlockQuiz();
+            document.getElementById('msg-box-battle').classList.remove('split');
+
+            const introMsg = `📢 ${curRival.name}이(가)\n승부를 걸어왔다!\n(5문제 복습 배틀!)`;
+            type(introMsg, () => {
+                document.getElementById('battle-text').innerHTML += '<br><span class="blink-cursor">▼</span><span style="display:block;text-align:center;font-size:14px;color:#888;margin-top:6px;">화면을 탭하세요</span>';
+                wait = true;
+                document.getElementById('ui-panel').classList.add('waiting');
+            });
+        }
+
+        function rivalVictory() {
+            const o = document.getElementById('result-overlay');
+            const m = document.getElementById('result-msg');
+            o.style.display = 'flex';
+            if (inventory["전문 채집도구"] !== undefined) {
+                inventory["전문 채집도구"] += 1;
+                m.innerHTML = `⚔️ 라이벌 배틀 승리!<br><span style="color:#fbbf24;">[전문 채집도구 ×1]</span> 획득!<br><span style="color:#4ade80;font-size:18px;">+150 EXP</span>`;
+            } else {
+                inventory["마스터 포충망"] = (inventory["마스터 포충망"] || 0) + 1;
+                m.innerHTML = `⚔️ 라이벌 배틀 승리!<br><span style="color:#fbbf24;">[마스터 포충망 ×1]</span> 획득!<br><span style="color:#4ade80;font-size:18px;">+150 EXP</span>`;
+            }
+            saveGame();
+            gainExp(150);
+            setTimeout(() => { o.style.display = 'none'; exitB(); }, 2500);
+        }
+
+        function rivalDefeat() {
+            const o = document.getElementById('result-overlay');
+            const m = document.getElementById('result-msg');
+            o.style.display = 'flex';
+            m.innerHTML = `패배...<br>라이벌이 비웃으며 지나갔다.<br><span style="color:#9ca3af;font-size:14px;">(패널티는 없습니다)</span>`;
+            setTimeout(() => { o.style.display = 'none'; exitB(); }, 2500);
+        }
 
         /* ========== 파이널 퀴즈 & 엔딩 시스템 ========== */
         function startFinalQuiz() {
@@ -2529,7 +2826,8 @@ const _safeName = (entry.name || '').replace(/[-/\\.#$\[\]* ]/g, '').trim().slic
             msgBox.style.fontSize = "22px";
 
             const animal = animalDB[curA];
-            let buffMsg = "";
+            // ★ 색다른 표본 판정 (레벨 비례 확률 적용, 보스 제외)
+            isShinyBattle = !isBossEncounter && Math.random() < getDynamicEncounterRate(); buffMsg = "";
 
             if (!observeUsedInBattle) {
                 observeUsedInBattle = true;
@@ -2679,7 +2977,7 @@ const _safeName = (entry.name || '').replace(/[-/\\.#$\[\]* ]/g, '').trim().slic
         }
 
         const garden = [[3, 3, 3, 3, 3, 3, 3, 5, 5, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3], [3, 2, 1, 2, 1, 2, 1, 0, 0, 2, 1, 2, 1, 2, 1, 2, 1, 3, 1, 2, 1, 2, 3, 3], [3, 1, 2, 1, 2, 1, 2, 0, 0, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 3, 1, 2, 3], [3, 2, 1, 2, 1, 2, 1, 0, 0, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 3], [3, 1, 2, 1, 2, 1, 2, 0, 0, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 3], [3, 2, 1, 2, 1, 2, 1, 0, 0, 2, 1, 2, 1, 2, 1, 2, 1, 3, 1, 2, 1, 2, 3, 3], [3, 1, 2, 1, 2, 1, 2, 0, 0, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 3], [3, 2, 1, 2, 1, 2, 1, 0, 0, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 3, 2, 1, 3], [3, 1, 2, 1, 2, 1, 2, 0, 0, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 3], [3, 2, 1, 2, 1, 2, 1, 0, 0, 2, 1, 2, 1, 2, 1, 2, 1, 3, 1, 2, 1, 2, 3, 3], [3, 1, 2, 1, 2, 1, 2, 0, 0, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 3], [3, 2, 1, 2, 1, 2, 1, 0, 0, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 3], [3, 1, 2, 1, 2, 1, 2, 0, 0, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 3, 1, 2, 3], [3, 2, 1, 2, 1, 2, 1, 0, 0, 2, 1, 2, 1, 2, 1, 2, 1, 3, 1, 2, 1, 2, 3, 3], [3, 1, 2, 1, 2, 1, 2, 0, 0, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 3], [3, 2, 1, 2, 1, 2, 1, 0, 0, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 3], [3, 1, 2, 1, 2, 1, 2, 0, 0, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 3], [3, 2, 1, 2, 1, 2, 1, 0, 0, 2, 1, 2, 1, 2, 1, 2, 1, 3, 1, 2, 3, 2, 3, 3], [3, 1, 2, 1, 2, 1, 2, 0, 0, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 3], [3, 3, 3, 3, 3, 3, 3, 10, 10, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]];
-        const lab = [[19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19], [19, 19, 19, 19, 22, 22, 22, 22, 22, 22, 19, 19, 19, 19, 19, 19], [18, 18, 18, 18, 18, 18, 18, 21, 18, 18, 18, 18, 42, 18, 18, 19], [18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 19], [18, 18, 20, 20, 18, 18, 20, 20, 18, 18, 20, 20, 18, 18, 18, 19], [18, 18, 20, 20, 18, 18, 20, 20, 18, 18, 20, 20, 18, 18, 18, 19], [18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 19], [18, 18, 20, 20, 18, 18, 20, 20, 18, 18, 20, 20, 18, 18, 18, 10], [18, 18, 20, 20, 18, 18, 20, 20, 18, 18, 20, 20, 18, 18, 18, 10], [18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 19], [18, 18, 20, 20, 18, 18, 20, 20, 18, 18, 20, 20, 18, 18, 18, 19], [18, 18, 20, 20, 18, 18, 20, 20, 18, 18, 20, 20, 18, 18, 18, 19], [18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 19], [18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 19], [19, 19, 19, 19, 19, 19, 19, 18, 18, 19, 19, 19, 19, 19, 19, 19], [19, 19, 19, 19, 19, 19, 19, 10, 10, 19, 19, 19, 19, 19, 19, 19]];
+        const lab = [[19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19], [19, 19, 19, 19, 22, 43, 22, 22, 22, 22, 19, 19, 19, 19, 19, 19], [18, 18, 18, 18, 18, 18, 18, 21, 18, 18, 18, 18, 42, 18, 18, 19], [18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 19], [18, 18, 20, 20, 18, 18, 20, 20, 18, 18, 20, 20, 18, 18, 18, 19], [18, 18, 20, 20, 18, 18, 20, 20, 18, 18, 20, 20, 18, 18, 18, 19], [18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 19], [18, 18, 20, 20, 18, 18, 20, 20, 18, 18, 20, 20, 18, 18, 18, 10], [18, 18, 20, 20, 18, 18, 20, 20, 18, 18, 20, 20, 18, 18, 18, 10], [18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 19], [18, 18, 20, 20, 18, 18, 20, 20, 18, 18, 20, 20, 18, 18, 18, 19], [18, 18, 20, 20, 18, 18, 20, 20, 18, 18, 20, 20, 18, 18, 18, 19], [18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 19], [18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 19], [19, 19, 19, 19, 19, 19, 19, 18, 18, 19, 19, 19, 19, 19, 19, 19], [19, 19, 19, 19, 19, 19, 19, 10, 10, 19, 19, 19, 19, 19, 19, 19]];
         const underground = [[24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24], [24, 25, 25, 24, 24, 25, 24, 24, 25, 25, 24, 24, 25, 25, 24, 24], [24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24], [24, 24, 24, 25, 25, 24, 24, 24, 24, 25, 25, 24, 24, 24, 24, 24], [24, 25, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 25, 24, 24, 24], [24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24], [24, 24, 24, 24, 24, 25, 25, 25, 24, 24, 24, 24, 24, 24, 24, 24], [24, 24, 24, 24, 24, 24, 26, 24, 24, 24, 24, 24, 24, 24, 24, 24], [24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24], [24, 25, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 25, 24, 24, 24], [24, 24, 24, 25, 25, 24, 24, 24, 24, 25, 25, 24, 24, 24, 24, 24], [24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24], [24, 25, 25, 24, 24, 25, 24, 24, 25, 25, 24, 24, 25, 25, 24, 24], [24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24], [24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24], [24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24]];
         const pond = [[3, 3, 3, 3, 3, 3, 3, 5, 5, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3], [3, 9, 9, 9, 9, 9, 9, 8, 8, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 3], [3, 6, 6, 6, 7, 6, 9, 8, 8, 9, 6, 6, 7, 6, 6, 6, 9, 9, 9, 9, 9, 9, 9, 3], [3, 6, 6, 6, 7, 6, 9, 8, 8, 9, 6, 6, 7, 6, 6, 6, 9, 9, 9, 9, 9, 9, 9, 3], [3, 6, 6, 6, 7, 6, 9, 8, 8, 9, 6, 6, 7, 6, 6, 6, 9, 9, 9, 9, 9, 9, 9, 3], [3, 6, 6, 6, 7, 6, 9, 8, 8, 9, 6, 6, 7, 6, 6, 6, 9, 9, 9, 9, 9, 9, 9, 3], [3, 6, 6, 6, 7, 6, 9, 8, 8, 9, 6, 6, 7, 6, 6, 6, 9, 9, 9, 9, 9, 9, 9, 3], [3, 6, 6, 6, 7, 6, 9, 8, 8, 9, 6, 6, 7, 6, 6, 6, 9, 9, 9, 9, 9, 9, 9, 3], [3, 6, 6, 6, 7, 6, 9, 8, 8, 9, 6, 6, 7, 6, 6, 6, 9, 9, 9, 9, 9, 9, 9, 3], [3, 6, 6, 6, 7, 6, 9, 8, 8, 9, 6, 6, 7, 6, 6, 6, 9, 9, 9, 9, 9, 9, 9, 3], [3, 6, 6, 6, 7, 23, 9, 8, 8, 9, 6, 6, 7, 6, 6, 6, 9, 9, 9, 9, 9, 9, 9, 3], [3, 6, 6, 6, 7, 6, 9, 8, 8, 9, 6, 6, 7, 6, 6, 6, 9, 9, 9, 9, 9, 9, 9, 3], [3, 6, 6, 6, 7, 6, 9, 8, 8, 9, 6, 6, 7, 6, 6, 6, 9, 9, 9, 9, 9, 9, 9, 3], [3, 6, 6, 6, 7, 6, 9, 8, 8, 9, 6, 6, 7, 6, 6, 6, 9, 9, 9, 9, 9, 9, 9, 3], [3, 6, 6, 6, 7, 6, 9, 8, 8, 9, 6, 6, 7, 6, 6, 6, 9, 9, 9, 9, 9, 9, 9, 3], [3, 6, 6, 6, 7, 6, 9, 8, 8, 9, 6, 6, 7, 6, 6, 6, 9, 9, 9, 9, 9, 9, 9, 3], [3, 6, 6, 6, 7, 6, 9, 8, 8, 9, 6, 6, 7, 6, 6, 6, 9, 9, 9, 9, 9, 9, 9, 3], [3, 6, 6, 6, 7, 6, 9, 8, 8, 9, 6, 6, 7, 6, 6, 6, 9, 9, 9, 9, 9, 9, 9, 3], [3, 9, 9, 9, 9, 9, 9, 8, 8, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 3], [3, 3, 3, 3, 3, 3, 3, 10, 10, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]];
         const desert = [[11, 11, 11, 11, 11, 11, 11, 5, 5, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11], [11, 12, 12, 12, 12, 13, 12, 0, 0, 12, 12, 12, 12, 12, 12, 12, 13, 12, 12, 12, 12, 12, 12, 11], [11, 12, 12, 12, 12, 12, 12, 0, 0, 12, 13, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 13, 12, 11], [11, 12, 12, 12, 13, 12, 12, 0, 0, 12, 12, 12, 12, 12, 12, 13, 12, 12, 12, 12, 12, 12, 12, 11], [11, 12, 12, 12, 12, 12, 12, 0, 0, 13, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 13, 12, 12, 11], [11, 12, 12, 13, 12, 12, 12, 0, 0, 12, 12, 12, 12, 12, 13, 12, 12, 12, 12, 12, 12, 12, 12, 11], [11, 12, 12, 12, 12, 12, 12, 0, 0, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 13, 12, 12, 12, 11], [11, 12, 13, 12, 12, 12, 12, 0, 0, 12, 12, 12, 12, 13, 12, 12, 12, 12, 12, 12, 12, 12, 12, 11], [11, 12, 12, 12, 12, 12, 12, 0, 0, 12, 12, 12, 12, 12, 12, 12, 12, 12, 13, 12, 12, 12, 12, 11], [11, 13, 12, 12, 12, 12, 12, 0, 0, 12, 12, 12, 13, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 11], [11, 12, 12, 12, 12, 12, 13, 0, 0, 12, 12, 12, 12, 12, 12, 12, 12, 13, 12, 12, 12, 12, 12, 11], [11, 12, 12, 12, 12, 12, 12, 0, 0, 12, 12, 13, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 13, 11], [11, 12, 12, 12, 12, 13, 12, 0, 0, 12, 12, 12, 12, 12, 12, 12, 13, 12, 12, 12, 12, 12, 12, 11], [11, 12, 12, 12, 12, 12, 12, 0, 0, 12, 13, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 13, 12, 11], [11, 12, 12, 12, 13, 12, 12, 0, 0, 12, 12, 12, 12, 12, 12, 13, 12, 12, 12, 12, 12, 12, 12, 11], [11, 12, 12, 12, 12, 12, 12, 0, 0, 13, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 13, 12, 12, 11], [11, 12, 12, 13, 12, 12, 12, 0, 0, 12, 12, 12, 12, 12, 13, 12, 12, 12, 12, 12, 12, 12, 12, 11], [11, 12, 12, 12, 12, 12, 12, 0, 0, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 13, 12, 12, 12, 11], [11, 12, 13, 12, 12, 12, 12, 0, 0, 12, 12, 12, 12, 13, 12, 12, 12, 12, 12, 12, 12, 12, 12, 11], [11, 11, 11, 11, 11, 11, 11, 10, 10, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11]];
@@ -2927,9 +3225,9 @@ const _safeName = (entry.name || '').replace(/[-/\\.#$\[\]* ]/g, '').trim().slic
                 /* 확장팩: 36=fungifloor, 37=mushroom, 38=slideglass, 39=microbe, 40=petrifloor, 41=colony */
                 'tile-fungifloor', 'tile-mushroom', 'tile-slideglass', 'tile-microbe', 'tile-petrifloor', 'tile-colony',
                 /* 42=선배 탐구자 NPC */
-                'tile-senior-npc'];
+                'tile-senior-npc', 'tile-cabinet'];
             // 전경 레이어(플레이어 앞에 그려야 할 타일) 인덱스
-            const FG_TILES = new Set([3, 11, 13, 15, 16, 21, 31, 37, 39, 41, 42]); // tree, rock, cactus, snowtree, igloo, npc, jtree, mushroom, microbe, colony, senior-npc
+            const FG_TILES = new Set([3, 11, 13, 15, 16, 21, 31, 37, 39, 41, 42, 43]); // tree, rock, cactus, snowtree, igloo, npc, jtree, mushroom, microbe, colony, senior-npc, cabinet
             _fgTiles = [];
             for (let y = 0; y < MAP_H; y++) {
                 for (let x = 0; x < MAP_W; x++) {
@@ -3035,7 +3333,7 @@ const _safeName = (entry.name || '').replace(/[-/\\.#$\[\]* ]/g, '').trim().slic
                 msg(`💬 <b>${NPC_NAMES[mapName]||'NPC'}</b>: ${_hint} <span style="color:#94a3b8;font-size:0.85em">(클릭하면 퀘스트 확인)</span>`);
                 return;
             }
-            if ([3, 4, 11, 16, 19, 22, 31].includes(t)) return;
+            if ([3, 4, 11, 16, 19, 22, 31, 43].includes(t)) return;
                         if (t === 6 && mapName !== 'underground' && !(animalDB["연꽃"]?.isCaught)) {
                 msg("물이 너무 깊어! '연꽃'을 발견하면 수생식물 조사 구역으로 들어갈 수 있을 것 같아.");
                 return;
@@ -3325,6 +3623,18 @@ const _safeName = (entry.name || '').replace(/[-/\\.#$\[\]* ]/g, '').trim().slic
                 msg(`👨‍🔬 박사: 훌륭해! 현재 도감을 일반 ${normalCaught}종 (희귀종 포함 ${caught}종) 채웠군!`);
                 return;
             }
+
+            // ★ 색다른 표본 전시관 위치 (px: 5, py: 2) 체크 및 조사 버튼 활성화
+            if (mapName === 'lab' && px === 5 && py === 2) {
+                stopAllMovement();
+                locked = true;
+                setTimeout(() => { locked = false; }, 500);
+                msg("✨ <b>[색다른 표본 전시관]</b> 앞이다.<br>(하단의 [🔍 조사하기] 버튼을 누르면 보관함이 열립니다!)");
+                showTrophyCabinetButton(true);
+                return;
+            } else {
+                showTrophyCabinetButton(false);
+            }
             
             // NPC 대화는 doMove에서 처리 (interactNPC)
 
@@ -3352,22 +3662,19 @@ const _safeName = (entry.name || '').replace(/[-/\\.#$\[\]* ]/g, '').trim().slic
             // 가운데 통로(열 7·8, 포탈 경로) — 몬스터 조우 없는 안전 구역
             if (px === 7 || px === 8) return;
 
-            // 보스(희귀식물) 조우: 맵당 0.1% 확률
+            // ★ 깜짝 라이벌 퀴즈 배틀 조우 판정: 걸음당 1.0% 확률 (튜토리얼 완료 후, 과학실 이외 맵)
+            if (mapName !== 'lab' && isTutorialDone && Math.random() < 0.01) {
+                rivalBattle();
+                return;
+            }
+
+            // 보스(희귀식물) 조우: 레벨 비례 확률 적용 (동적 확률)
             const bossEncMap = {'underground':'물부추','pond':'가시연꽃','sea':'__sea__','jungle':'광릉요강꽃','deepsea':'한란','desert':'금호선인장','polar':'한계령풀','carnivore':'자주땅귀개','garden':'매화마름','fungi':'__fungi__','protist':'__protist__','bacteria':'방선균'};
             let bossName = bossEncMap[mapName];
             if (bossName === '__sea__')    bossName = Math.random() < 0.5 ? '풍란' : '나도풍란';
             if (bossName === '__fungi__')  bossName = Math.random() < 0.5 ? '트러플버섯' : '동충하초';
             if (bossName === '__protist__') bossName = Math.random() < 0.5 ? '볼복스' : '야광충';
-            // ★ 그 맵의 일반종을 모두 잡으면 희귀종 보스 등장 확률 대폭 상승 + 레벨에 따라 추가 보정
-            const _habKoBoss = { garden:'들판', underground:'물속', pond:'물가', desert:'사막', polar:'고산', sea:'바닷가', deepsea:'열대', carnivore:'식충식물원', jungle:'숲', fungi:'균류 서식지', protist:'원생생물 서식지', bacteria:'세균 서식지' }[mapName];
-            const _mapNormalsDone = _habKoBoss && Object.values(animalDB).filter(d => d.habitat === _habKoBoss && !d.isBoss).every(d => d.isCaught);
-            const _bossNotCaught = bossName && animalDB[bossName] && !animalDB[bossName].isCaught;
-            // 레벨 10 → +1단계, 레벨 15 → +2단계 확률 상승
-            const _lvTier = pLevel >= 15 ? 2 : pLevel >= 10 ? 1 : 0;
-            const _bossRate = (_mapNormalsDone && _bossNotCaught)
-                ? (0.04 + _lvTier * 0.02)   // 4% → Lv10:6% → Lv15:8%
-                : (0.001 + _lvTier * 0.001); // 0.1% → Lv10:0.2% → Lv15:0.3%
-            if (bossName && animalDB[bossName] && (reEncounterMode || !animalDB[bossName].isCaught) && Math.random() < _bossRate) { battle(bossName); return; }
+            if (bossName && animalDB[bossName] && (reEncounterMode || !animalDB[bossName].isCaught) && Math.random() < getDynamicEncounterRate()) { battle(bossName); return; }
 
             // ── 신규 추가 종: 기존 확률 체인을 건드리지 않는 pre-roll 방식 ──
             const EXTRA_SPAWN = { garden:{t:[1,2],name:"나팔꽃"}, desert:{t:[12,13],name:"용설란"}, jungle:{t:[30],name:"밤나무"}, carnivore:{t:[1,2,9],name:"벌레잡이제비꽃"} };
@@ -3586,7 +3893,12 @@ if (isReviewBattle && isShinyBattle) {
 
         function updateActionMenuMode() {
             const items = document.querySelectorAll('#action-menu .menu-item');
-            if (isReviewBattle) {
+            if (isRivalBattle) {
+                if (items[0]) items[0].innerText = '1. ⚔️ 퀴즈 승부! (5문제)';
+                if (items[1]) { items[1].innerText = '—'; items[1].style.opacity = '0.25'; items[1].style.pointerEvents = 'none'; }
+                if (items[2]) items[2].innerText = '3. 관찰하기';
+                if (items[3]) items[3].innerText = '4. 도망치다';
+            } else if (isReviewBattle) {
                 if (items[0]) items[0].innerText = '1. ⚔️ 도전! (4문제)';
                 if (items[1]) { items[1].innerText = '—'; items[1].style.opacity = '0.25'; items[1].style.pointerEvents = 'none'; }
                 if (items[2]) items[2].innerText = '3. 관찰하기';
@@ -3686,6 +3998,7 @@ if (isReviewBattle && isShinyBattle) {
             battleSessionId++;
             isShinyBattle  = false;
             isReviewBattle = false;
+            isRivalBattle  = false;
             battleStartedAsCaught = false;
             // ★ shiny-enemy CSS 클래스 제거 (다음 배틀에 황금빛 잔류 방지)
             const _es = document.getElementById('enemy-sprite');
@@ -3757,7 +4070,7 @@ if (isReviewBattle && isShinyBattle) {
         if (enemySpriteEscape) {
             ['touchstart', 'pointerdown', 'click'].forEach(evType => {
                 enemySpriteEscape.addEventListener(evType, (e) => {
-                    if (!inQuizMode) return;
+                    if (!inQuizMode || isRivalBattle) return;
                     e.preventDefault();
                     e.stopPropagation();
                     inQuizMode = false;
@@ -3934,7 +4247,7 @@ if (isReviewBattle && isShinyBattle) {
 
                 const totalQuizzes = currentBattleQuizzes.length;
                 const baseDmg = Math.floor(70 / totalQuizzes);
-                const dmg = comboCount >= 3 ? Math.floor(baseDmg * 1.4) : baseDmg;
+                const dmg = isRivalBattle ? 20 : (comboCount >= 3 ? Math.floor(baseDmg * 1.4) : baseDmg);
                 hp -= dmg;
 
                 const enemyHpBar = document.getElementById('enemy-hp');
@@ -3943,6 +4256,17 @@ if (isReviewBattle && isShinyBattle) {
                 stg++;
                 setTimeout(() => {
                     if (stg >= currentBattleQuizzes.length) {
+                        if (isRivalBattle) {
+                            if (battleCorrectCount >= 4) {
+                                hp = 0; updateHpBar(enemyHpBar, hp);
+                                document.getElementById('battle-text').innerText = "승리했다! 라이벌을 상대로 이겼다!";
+                                setTimeout(() => rivalVictory(), 1000);
+                            } else {
+                                document.getElementById('battle-text').innerText = "아쉽다! 4문제 이상 맞히지 못해 패배했다...";
+                                setTimeout(() => rivalDefeat(), 1000);
+                            }
+                            return;
+                        }
                         if (isReviewBattle) {
                             hp = 0; updateHpBar(enemyHpBar, hp);
                             document.getElementById('battle-text').innerText = "완벽하다! 4문제 전부 맞혔다!";
@@ -3968,15 +4292,34 @@ if (isReviewBattle && isShinyBattle) {
                 comboCount = 0;
                 const comboEl2 = document.getElementById('combo-display');
                 if (comboEl2) comboEl2.classList.add('combo-hidden');
-                // 플레이어 HP 감소
-                playerHp = Math.max(0, playerHp - 25);
-                const phBar = document.getElementById('player-hp');
-                if (phBar) {
-                    phBar.style.width = playerHp + '%';
-                    phBar.style.background = playerHp > 50 ? '#22c55e' : playerHp > 25 ? '#f59e0b' : '#ef4444';
+                // 플레이어 HP 감소 (라이벌 배틀 제외)
+                if (!isRivalBattle) {
+                    playerHp = Math.max(0, playerHp - 25);
+                    const phBar = document.getElementById('player-hp');
+                    if (phBar) {
+                        phBar.style.width = playerHp + '%';
+                        phBar.style.background = playerHp > 50 ? '#22c55e' : playerHp > 25 ? '#f59e0b' : '#ef4444';
+                    }
                 }
-                document.getElementById('battle-text').innerText = i === -1 ? "⏱️ 시간 초과! (-25HP)" : "틀렸어! (-25HP)";
+                document.getElementById('battle-text').innerText = i === -1 ? (isRivalBattle ? "⏱️ 시간 초과!" : "⏱️ 시간 초과! (-25HP)") : (isRivalBattle ? "틀렸어!" : "틀렸어! (-25HP)");
                 setTimeout(() => {
+                    if (isRivalBattle) {
+                        stg++;
+                        if (stg >= 5) {
+                            if (battleCorrectCount >= 4) {
+                                hp = 0; updateHpBar(enemyHpBar, hp);
+                                document.getElementById('battle-text').innerText = "승리했다! 라이벌을 상대로 이겼다!";
+                                setTimeout(() => rivalVictory(), 1000);
+                            } else {
+                                document.getElementById('battle-text').innerText = "아쉽다! 4문제 이상 맞히지 못해 패배했다...";
+                                setTimeout(() => rivalDefeat(), 1000);
+                            }
+                        } else {
+                            loadQ();
+                            _unlockQuiz();
+                        }
+                        return;
+                    }
                     if (playerHp <= 0) {
                         document.getElementById('battle-text').innerText = "기력이 다해서 도망쳤다...";
                         setTimeout(() => res(false), 1000);
