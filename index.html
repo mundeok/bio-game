@@ -3613,10 +3613,12 @@ const _safeName = (entry.name || '').replace(/[-/\\.#$\[\]* ]/g, '').trim().slic
                     saveGame(); return;
                 }
 
-                if (inventory["모종삽"] < 2 || inventory["뜰채"] < 2) {
-                    msg("👨‍🔬 박사: 도구가 부족한가? <br>자! <b>채집도구 10개 · 물통 5개</b> 더 가져가게!");
+                if (inventory["모종삽"] < 2 || inventory["뜰채"] < 2 || (inventory["배양접시"] !== undefined && inventory["배양접시"] < 2) || (inventory["관찰 노트"] !== undefined && inventory["관찰 노트"] < 2)) {
+                    msg("👨‍🔬 박사: 도구가 부족한가? 조사에 차질이 생기면 안 되지!<br>자! <b>모종삽 10개 · 뜰채 5개 · 배양접시 5개 · 관찰 노트 5개</b>를 채워줌세!");
                     inventory["모종삽"] = Math.max(inventory["모종삽"], 10);
                     inventory["뜰채"] = Math.max(inventory["뜰채"], 5);
+                    if (inventory["배양접시"] !== undefined) inventory["배양접시"] = Math.max(inventory["배양접시"], 5);
+                    if (inventory["관찰 노트"] !== undefined) inventory["관찰 노트"] = Math.max(inventory["관찰 노트"], 5);
                     saveGame();
                     return;
                 }
@@ -3639,16 +3641,29 @@ const _safeName = (entry.name || '').replace(/[-/\\.#$\[\]* ]/g, '').trim().slic
             // NPC 대화는 doMove에서 처리 (interactNPC)
 
             if (mapName !== 'lab' && t !== 10 && t !== 5 && Math.random() < 0.04) {
-                // 맵별 바닥 아이템: 수생 맵엔 뜰채, 육상 맵엔 모종삽 위주
                 let foundItem = "모종삽";
-                if (mapName === 'pond' || mapName === 'underground') {
-                    foundItem = Math.random() < 0.6 ? "뜰채" : "영양제";
-                } else if (mapName === 'sea' || mapName === 'deepsea') {
-                    foundItem = Math.random() < 0.5 ? "뜰채" : "관찰 노트";
-                } else if (mapName === 'desert' || mapName === 'polar') {
-                    foundItem = Math.random() < 0.5 ? "관찰 노트" : "모종삽";
+                const rand = Math.random();
+
+                if (rand < 0.03) {
+                    foundItem = "전문 채집도구"; // 3% 확률로 마스터 채집도구 드롭
+                } else if (['fungi', 'protist', 'bacteria'].includes(mapName)) {
+                    // 미생물/균류 서식지에서는 배양접시와 관찰노트 위주로 드롭
+                    const r = Math.random();
+                    if (r < 0.5) foundItem = "배양접시";
+                    else if (r < 0.8) foundItem = "관찰 노트";
+                    else foundItem = "영양제";
+                } else if (['pond', 'underground', 'sea', 'deepsea'].includes(mapName)) {
+                    // 수생 서식지에서는 뜰채와 관찰노트 위주로 드롭
+                    const r = Math.random();
+                    if (r < 0.5) foundItem = "뜰채";
+                    else if (r < 0.8) foundItem = "관찰 노트";
+                    else foundItem = "영양제";
                 } else {
-                    foundItem = Math.random() < 0.3 ? "영양제" : "모종삽";
+                    // 일반 육상 서식지에서는 모종삽과 관찰노트 위주로 드롭
+                    const r = Math.random();
+                    if (r < 0.5) foundItem = "모종삽";
+                    else if (r < 0.8) foundItem = "관찰 노트";
+                    else foundItem = "영양제";
                 }
 
                 locked = true; 
