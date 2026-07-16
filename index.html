@@ -50,6 +50,8 @@
         .tile-desk::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-image: url('https://bio-game-e1p.pages.dev/static/desk.png'); background-size: contain; background-repeat: no-repeat; background-position: center; image-rendering: pixelated; filter: drop-shadow(2px 4px 4px rgba(0, 0, 0, 0.3)); transform: scale(1.3); z-index: 5; }
         .tile-npc { background-image: url('https://bio-game-e1p.pages.dev/static/lab_floor.png'); background-size: cover; position: relative; border: none !important; color: transparent; pointer-events: auto; cursor: pointer; }
         .tile-npc::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-image: url('https://bio-game-e1p.pages.dev/static/npc_doc.png'); background-size: contain; background-repeat: no-repeat; background-position: bottom center; image-rendering: pixelated; filter: drop-shadow(2px 2px 2px rgba(0, 0, 0, 0.4)); transform: scale(1.6); transform-origin: bottom center; z-index: 10; }
+        .tile-senior-npc { background-image: url('https://bio-game-e1p.pages.dev/static/lab_floor.png'); background-size: cover; position: relative; border: none !important; color: transparent; pointer-events: auto; cursor: pointer; }
+        .tile-senior-npc::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-image: url('https://bio-game-e1p.pages.dev/static/npc_senior.png'); background-size: contain; background-repeat: no-repeat; background-position: bottom center; image-rendering: pixelated; filter: drop-shadow(2px 2px 2px rgba(0, 0, 0, 0.4)); transform: scale(1.6); transform-origin: bottom center; z-index: 10; }
         /* 맵별 NPC 이미지 오버라이드 */
         .map-screen[data-map="garden"] .tile-npc { background-image: url('https://bio-game-e1p.pages.dev/static/grass.png'); }
         .map-screen[data-map="garden"] .tile-npc::after { background-image: url('https://bio-game-e1p.pages.dev/static/npc_farmer.png'); }
@@ -287,6 +289,31 @@
 
         /* ================= BATTLE 시스템 ================= */
         #battle-view { background: rgba(0, 0, 0, 0.95); position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 200; display: none; justify-content: center; align-items: center; }
+        /* ===== 선배 배틀 ===== */
+        #senior-battle { display:none; position:fixed; top:0; left:0; width:100%; height:100%; z-index:6000; font-family:'NeoDunggeunmo',monospace; flex-direction:column; image-rendering:pixelated; }
+        #sb-field { flex:1.4; display:grid; grid-template-columns:55% 45%; grid-template-rows:50% 50%; background:linear-gradient(to bottom,#8bac0f 55%,#306230 100%); overflow:hidden; position:relative; }
+        #sb-opp-info { grid-column:1; grid-row:1; background:#fff; border:3px solid #1a1a1a; border-radius:0 0 8px 0; padding:6px 10px 8px; align-self:start; margin:12px 0 0 0; max-width:200px; }
+        #sb-enemy-wrap { grid-column:2; grid-row:1; display:flex; justify-content:center; align-items:flex-end; padding-bottom:8px; }
+        #sb-enemy-sprite { width:min(20vmin,110px); height:min(20vmin,110px); image-rendering:pixelated; background-size:contain; background-repeat:no-repeat; background-position:bottom center; filter:drop-shadow(2px 6px 3px rgba(0,0,0,0.4)); }
+        #sb-player-wrap { grid-column:1; grid-row:2; display:flex; justify-content:flex-start; align-items:flex-end; padding:0 0 8px 16px; }
+        #sb-player-char { width:min(16vmin,88px); height:min(22vmin,120px); image-rendering:pixelated; background-size:contain; background-repeat:no-repeat; background-position:bottom center; filter:drop-shadow(1px 4px 2px rgba(0,0,0,0.3)); }
+        #sb-player-info { grid-column:2; grid-row:2; background:#fff; border:3px solid #1a1a1a; border-radius:8px 0 0 0; padding:6px 10px 8px; align-self:end; margin:0 0 12px 0; }
+        .sb-name { font-size:clamp(11px,2.4vmin,16px); font-weight:bold; color:#1a1a1a; }
+        .sb-hp-row { display:flex; align-items:center; gap:4px; margin-top:4px; }
+        .sb-hp-label { font-size:clamp(8px,1.6vmin,11px); font-weight:bold; color:#1a1a1a; }
+        .sb-hp-bg { flex:1; height:5px; background:#8b8b8b; border-radius:3px; overflow:hidden; }
+        .sb-hp-fill { height:100%; border-radius:3px; transition:width 0.5s; background:#00a800; }
+        .sb-hp-fill.y { background:#f8b800; } .sb-hp-fill.r { background:#f80000; }
+        #sb-dots { display:flex; gap:3px; margin-top:5px; font-size:clamp(12px,2.2vmin,16px); }
+        .sb-dot { color:#8b8b8b; transition:color 0.3s; } .sb-dot.on { color:#00a800; }
+        #sb-dialog { background:#e8e8e8; border-top:4px solid #1a1a1a; padding:10px 14px 12px; display:flex; flex-direction:column; gap:8px; min-height:42%; }
+        #sb-q-text { font-size:clamp(12px,2.4vmin,17px); color:#1a1a1a; line-height:1.5; min-height:2.2em; }
+        #sb-choices { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+        .sb-choice { background:#fff; border:3px solid #1a1a1a; border-radius:6px; padding:7px 8px; font-size:clamp(11px,2.1vmin,14px); cursor:pointer; color:#1a1a1a; line-height:1.3; font-family:'NeoDunggeunmo',monospace; text-align:left; transition:background 0.1s; }
+        .sb-choice:active { background:#c8e0f8; }
+        .sb-choice.correct { background:#bbf7d0 !important; border-color:#16a34a; }
+        .sb-choice.wrong { background:#fecaca !important; border-color:#dc2626; }
+        #sb-result-msg { font-size:clamp(13px,2.5vmin,18px); color:#1a1a1a; text-align:center; display:none; padding:4px 0; }
         .battle-container { width: min(800px, 95vw); height: min(600px, 92vh); background-color: #f8f8f8; border: 8px solid #1a1a1a; border-radius: 10px; display: flex; flex-direction: column; overflow: hidden; }
         .battle-field { flex: 1; min-height: 0; width: 100%; position: relative; background: #f8f8f8; border-bottom: 6px solid #1a1a1a; overflow: hidden; }
         .battle-field::before { content: ''; position: absolute; bottom: 5%; left: 8%; width: min(280px, 72%); height: min(70px, 15%); background: rgba(0,0,0,0.08); border-radius: 50%; }
@@ -1062,6 +1089,33 @@ const _safeName = (entry.name || '').replace(/[-/\\.#$\[\]* ]/g, '').trim().slic
         </div>
     </div>
 
+    <!-- ===== 선배 배틀 화면 ===== -->
+    <div id="senior-battle">
+        <div id="sb-field">
+            <div id="sb-opp-info">
+                <div class="sb-name" id="sb-opp-name">선배 탐구자</div>
+                <div class="sb-hp-row"><span class="sb-hp-label">HP</span><div class="sb-hp-bg"><div class="sb-hp-fill" id="sb-opp-hp" style="width:100%"></div></div></div>
+                <div id="sb-dots"></div>
+            </div>
+            <div id="sb-enemy-wrap"><div id="sb-enemy-sprite"></div></div>
+            <div id="sb-player-wrap"><div id="sb-player-char"></div></div>
+            <div id="sb-player-info">
+                <div class="sb-name" id="sb-player-label">내 탐구력</div>
+                <div class="sb-hp-row"><span class="sb-hp-label">HP</span><div class="sb-hp-bg"><div class="sb-hp-fill" id="sb-player-hp" style="width:100%"></div></div></div>
+            </div>
+        </div>
+        <div id="sb-dialog">
+            <div id="sb-q-text">...</div>
+            <div id="sb-choices">
+                <button class="sb-choice" id="sb-c0" onclick="sbAnswer(0)"></button>
+                <button class="sb-choice" id="sb-c1" onclick="sbAnswer(1)"></button>
+                <button class="sb-choice" id="sb-c2" onclick="sbAnswer(2)"></button>
+                <button class="sb-choice" id="sb-c3" onclick="sbAnswer(3)"></button>
+            </div>
+            <div id="sb-result-msg"></div>
+        </div>
+    </div>
+
     <!-- ===== 엔딩 화면 ===== -->
     <div id="ending-screen">
         <div class="ending-inner">
@@ -1395,6 +1449,150 @@ const _safeName = (entry.name || '').replace(/[-/\\.#$\[\]* ]/g, '').trim().slic
             document.getElementById('map-view').style.display = 'flex';
         }
 
+        /* ========== 선배 배틀 ========== */
+        const SB_ROUNDS = [
+            {
+                org: '느타리버섯',
+                q: '버섯과 곰팡이에 대한 설명으로 옳은 것은?',
+                choices: ['스스로 양분을 만든다', '차갑고 건조한 곳에서 잘 자란다', '죽은 생물이나 다른 생물에서 양분을 얻는다', '실처럼 가늘고 긴 포자로 이루어져 있다'],
+                answer: 2
+            },
+            {
+                org: '짚신벌레',
+                q: '해캄·짚신벌레처럼 균류도 식물도 아닌 이 생물 무리의 이름은?',
+                choices: ['균류', '세균', '원생생물', '바이러스'],
+                answer: 2
+            },
+            {
+                org: '구균',
+                q: '세균의 크기와 생김새에 대한 설명으로 옳은 것은?',
+                choices: ['맨눈으로 관찰할 수 있다', '균류보다 크기가 작다', '모두 막대 모양이다', '원생생물보다 크기가 크다'],
+                answer: 1
+            },
+            {
+                org: '트러플버섯',
+                q: '균류(버섯·곰팡이)가 잘 자라는 환경은?',
+                choices: ['차갑고 습한 곳', '따뜻하고 습한 곳', '차갑고 건조한 곳', '따뜻하고 건조한 곳'],
+                answer: 1
+            },
+            {
+                org: '볼복스',
+                q: '원생생물의 특징을 활용한 생명과학이 이용되는 경우는?',
+                choices: ['생물 농약을 만든다', '하수 처리장에서 오염을 분해한다', '생물 연료를 만든다', '항생제를 만든다'],
+                answer: 2
+            },
+            {
+                org: '방선균',
+                q: '세균을 자라지 못하게 하는 특징을 이용해 질병 치료 약을 만드는 데 쓰이는 생물은?',
+                choices: ['세균', '원생생물', '곰팡이', '바이러스'],
+                answer: 2
+            }
+        ];
+
+        let sbRound = 0, sbCorrect = 0, sbAnswered = false;
+
+        function startSeniorBattle() {
+            if (!earnedBadges.includes('final_exam_passed')) {
+                msg('👩‍🔬 선배: 최종 탐구 시험을 먼저 통과해야 저와 대결할 수 있어요!'); return;
+            }
+            sbRound = 0; sbCorrect = 0; sbAnswered = false;
+            document.getElementById('map-view').style.display = 'none';
+            document.getElementById('ending-screen').style.display = 'none';
+            const sb = document.getElementById('senior-battle');
+            sb.style.display = 'flex';
+            // 플레이어 캐릭터 스프라이트
+            const pc = document.getElementById('sb-player-char');
+            const ps = document.getElementById('player-inner');
+            if (ps) pc.style.backgroundImage = ps.style.backgroundImage;
+            sbShowRound();
+        }
+
+        function sbShowRound() {
+            sbAnswered = false;
+            const r = SB_ROUNDS[sbRound];
+            // 상대 생물 스프라이트
+            const es = document.getElementById('sb-enemy-sprite');
+            plSetSprite(es, r.org);
+            // HP 도트 업데이트
+            const dots = document.getElementById('sb-dots');
+            dots.innerHTML = SB_ROUNDS.map((_, i) =>
+                `<span class="sb-dot ${i >= sbRound ? 'on' : ''}">♥</span>`).join('');
+            // 상대 HP바
+            const oppHp = Math.round(((SB_ROUNDS.length - sbRound) / SB_ROUNDS.length) * 100);
+            const oppFill = document.getElementById('sb-opp-hp');
+            oppFill.style.width = oppHp + '%';
+            oppFill.className = 'sb-hp-fill' + (oppHp > 50 ? '' : oppHp > 25 ? ' y' : ' r');
+            // 플레이어 HP바
+            const plHp = Math.round((sbCorrect / SB_ROUNDS.length) * 100 + (1/SB_ROUNDS.length)*100);
+            const plFill = document.getElementById('sb-player-hp');
+            plFill.style.width = Math.min(100, plHp) + '%';
+            // 문제 표시
+            document.getElementById('sb-q-text').textContent = `[${sbRound+1}/6] ${r.q}`;
+            const ri = [0,1,2,3].sort(() => Math.random()-0.5); // 선택지 순서 섞기
+            const shuffled = ri.map(i => ({ text: r.choices[i], correct: i === r.answer }));
+            for (let i = 0; i < 4; i++) {
+                const btn = document.getElementById('sb-c'+i);
+                btn.textContent = ['①','②','③','④'][i] + ' ' + shuffled[i].text;
+                btn.dataset.correct = shuffled[i].correct;
+                btn.className = 'sb-choice';
+                btn.disabled = false;
+            }
+            document.getElementById('sb-result-msg').style.display = 'none';
+            document.getElementById('sb-result-msg').textContent = '';
+        }
+
+        function sbAnswer(idx) {
+            if (sbAnswered) return;
+            sbAnswered = true;
+            const btn = document.getElementById('sb-c'+idx);
+            const correct = btn.dataset.correct === 'true';
+            btn.classList.add(correct ? 'correct' : 'wrong');
+            if (!correct) {
+                // 정답 표시
+                for (let i = 0; i < 4; i++) {
+                    if (document.getElementById('sb-c'+i).dataset.correct === 'true')
+                        document.getElementById('sb-c'+i).classList.add('correct');
+                }
+            }
+            const rm = document.getElementById('sb-result-msg');
+            rm.style.display = 'block';
+            if (correct) {
+                sbCorrect++;
+                rm.textContent = '✅ 정답! 훌륭해요!';
+                rm.style.color = '#16a34a';
+            } else {
+                rm.textContent = '❌ 틀렸어요. 정답을 확인하세요.';
+                rm.style.color = '#dc2626';
+            }
+            // 버튼 비활성화
+            for (let i = 0; i < 4; i++) document.getElementById('sb-c'+i).disabled = true;
+
+            setTimeout(() => {
+                sbRound++;
+                if (sbRound < SB_ROUNDS.length) {
+                    sbShowRound();
+                } else {
+                    sbEnd();
+                }
+            }, 1800);
+        }
+
+        function sbEnd() {
+            const sb = document.getElementById('senior-battle');
+            sb.style.display = 'none';
+            document.getElementById('map-view').style.display = 'flex';
+            const total = SB_ROUNDS.length;
+            if (sbCorrect === total) {
+                if (!earnedBadges.includes('senior_battle_clear')) earnedBadges.push('senior_battle_clear');
+                saveGame();
+                setTimeout(() => msg(`👩‍🔬 선배: ${sbCorrect}/${total} 전부 정답! 🏆 진정한 생물 탐구 고수예요!<br><span style="color:#facc15;">★ 전설의 탐구자 칭호 획득!</span>`), 300);
+            } else if (sbCorrect >= 4) {
+                setTimeout(() => msg(`👩‍🔬 선배: ${sbCorrect}/${total}점이네요. 아깝다! 조금만 더 공부하면 완벽해질 거예요.`), 300);
+            } else {
+                setTimeout(() => msg(`👩‍🔬 선배: ${sbCorrect}/${total}점... 다시 교과서를 펼쳐보세요. 언제든 재도전 환영해요!`), 300);
+            }
+        }
+
         /* ========== 랭킹 시스템 ========== */
         function showMyScore() {
             const caught = Object.values(animalDB).filter(d => d.isCaught).length;
@@ -1598,9 +1796,20 @@ const _safeName = (entry.name || '').replace(/[-/\\.#$\[\]* ]/g, '').trim().slic
             '김치녀','된장녀','메갈','메갈리아','씹선비','씹덕','씹치','지잡','지잡대',
             '삼일한','노짱','문재앙','박그네',
             '운지','운지하','노무현','노통','문죄인','이재명','윤석열',   // 정치인 비하 조합 차단
+            // ===== 성적 비하 / 음란 =====
+            '게이','호모','레즈','트랜스','변태','성관계','섹스','야동','포르노','av','avbj',
+            '야설','야사','성기','음부','항문','사타구니','젖','유두','유방','가슴','팬티','속옷',
+            '오나니','자위','사정','발기','피임','임신','낙태','강간','성폭행','성추행','성희롱',
+            '원조교제','원나잇','조건만남','헌팅','몸파','몸팔','팬티','브라',
+            // ===== 패드립 / 가족 비하 =====
+            '엄마바보','아빠바보','애미','에미','애비','어미','에비',
+            '부모님','가족','형제','누나','언니','오빠','남동생','여동생',  // 단독X, 조합어로만 차단
+            '애미뒤진','애비뒤진','엄마뒤져','아빠뒤져','ㄴㄱㅁ','느금','느그엄마','느그애비',
             // ===== 혐오 표현 =====
-            '장애인','정신병','조현병','자폐','애자','정신지체',
-            '흑형','짱깨','쪽발','왜놈','되놈','양키','짱','뙤놈',
+            '장애인','정신병','조현병','자폐','애자','정신지체','지적장애','발달장애',
+            '흑형','짱깨','쪽발','왜놈','되놈','양키','짱','뙤놈','조센징','짜장','반쪽발이',
+            // ===== 자해·폭력 조장 =====
+            '자살','자해','살인','폭탄','테러','학살','죽어라','뒤져라','뒤지세요',
             // ===== 영어 욕설 =====
             'fuck','fuk','f*ck','fck','fuq',
             'shit','sh1t','sht',
@@ -2323,7 +2532,7 @@ const _safeName = (entry.name || '').replace(/[-/\\.#$\[\]* ]/g, '').trim().slic
         }
 
         const garden = [[3, 3, 3, 3, 3, 3, 3, 5, 5, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3], [3, 2, 1, 2, 1, 2, 1, 0, 0, 2, 1, 2, 1, 2, 1, 2, 1, 3, 1, 2, 1, 2, 3, 3], [3, 1, 2, 1, 2, 1, 2, 0, 0, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 3, 1, 2, 3], [3, 2, 1, 2, 1, 2, 1, 0, 0, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 3], [3, 1, 2, 1, 2, 1, 2, 0, 0, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 3], [3, 2, 1, 2, 1, 2, 1, 0, 0, 2, 1, 2, 1, 2, 1, 2, 1, 3, 1, 2, 1, 2, 3, 3], [3, 1, 2, 1, 2, 1, 2, 0, 0, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 3], [3, 2, 1, 2, 1, 2, 1, 0, 0, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 3, 2, 1, 3], [3, 1, 2, 1, 2, 1, 2, 0, 0, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 3], [3, 2, 1, 2, 1, 2, 1, 0, 0, 2, 1, 2, 1, 2, 1, 2, 1, 3, 1, 2, 1, 2, 3, 3], [3, 1, 2, 1, 2, 1, 2, 0, 0, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 3], [3, 2, 1, 2, 1, 2, 1, 0, 0, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 3], [3, 1, 2, 1, 2, 1, 2, 0, 0, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 3, 1, 2, 3], [3, 2, 1, 2, 1, 2, 1, 0, 0, 2, 1, 2, 1, 2, 1, 2, 1, 3, 1, 2, 1, 2, 3, 3], [3, 1, 2, 1, 2, 1, 2, 0, 0, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 3], [3, 2, 1, 2, 1, 2, 1, 0, 0, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 3], [3, 1, 2, 1, 2, 1, 2, 0, 0, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 3], [3, 2, 1, 2, 1, 2, 1, 0, 0, 2, 1, 2, 1, 2, 1, 2, 1, 3, 1, 2, 3, 2, 3, 3], [3, 1, 2, 1, 2, 1, 2, 0, 0, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 3], [3, 3, 3, 3, 3, 3, 3, 10, 10, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]];
-        const lab = [[19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19], [19, 19, 19, 19, 22, 22, 22, 22, 22, 22, 19, 19, 19, 19, 19, 19], [18, 18, 18, 18, 18, 18, 18, 21, 18, 18, 18, 18, 18, 18, 18, 19], [18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 19], [18, 18, 20, 20, 18, 18, 20, 20, 18, 18, 20, 20, 18, 18, 18, 19], [18, 18, 20, 20, 18, 18, 20, 20, 18, 18, 20, 20, 18, 18, 18, 19], [18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 19], [18, 18, 20, 20, 18, 18, 20, 20, 18, 18, 20, 20, 18, 18, 18, 10], [18, 18, 20, 20, 18, 18, 20, 20, 18, 18, 20, 20, 18, 18, 18, 10], [18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 19], [18, 18, 20, 20, 18, 18, 20, 20, 18, 18, 20, 20, 18, 18, 18, 19], [18, 18, 20, 20, 18, 18, 20, 20, 18, 18, 20, 20, 18, 18, 18, 19], [18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 19], [18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 19], [19, 19, 19, 19, 19, 19, 19, 18, 18, 19, 19, 19, 19, 19, 19, 19], [19, 19, 19, 19, 19, 19, 19, 10, 10, 19, 19, 19, 19, 19, 19, 19]];
+        const lab = [[19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19], [19, 19, 19, 19, 22, 22, 22, 22, 22, 22, 19, 19, 19, 19, 19, 19], [18, 18, 18, 18, 18, 18, 18, 21, 18, 18, 18, 18, 42, 18, 18, 19], [18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 19], [18, 18, 20, 20, 18, 18, 20, 20, 18, 18, 20, 20, 18, 18, 18, 19], [18, 18, 20, 20, 18, 18, 20, 20, 18, 18, 20, 20, 18, 18, 18, 19], [18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 19], [18, 18, 20, 20, 18, 18, 20, 20, 18, 18, 20, 20, 18, 18, 18, 10], [18, 18, 20, 20, 18, 18, 20, 20, 18, 18, 20, 20, 18, 18, 18, 10], [18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 19], [18, 18, 20, 20, 18, 18, 20, 20, 18, 18, 20, 20, 18, 18, 18, 19], [18, 18, 20, 20, 18, 18, 20, 20, 18, 18, 20, 20, 18, 18, 18, 19], [18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 19], [18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 19], [19, 19, 19, 19, 19, 19, 19, 18, 18, 19, 19, 19, 19, 19, 19, 19], [19, 19, 19, 19, 19, 19, 19, 10, 10, 19, 19, 19, 19, 19, 19, 19]];
         const underground = [[24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24], [24, 25, 25, 24, 24, 25, 24, 24, 25, 25, 24, 24, 25, 25, 24, 24], [24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24], [24, 24, 24, 25, 25, 24, 24, 24, 24, 25, 25, 24, 24, 24, 24, 24], [24, 25, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 25, 24, 24, 24], [24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24], [24, 24, 24, 24, 24, 25, 25, 25, 24, 24, 24, 24, 24, 24, 24, 24], [24, 24, 24, 24, 24, 24, 26, 24, 24, 24, 24, 24, 24, 24, 24, 24], [24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24], [24, 25, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 25, 24, 24, 24], [24, 24, 24, 25, 25, 24, 24, 24, 24, 25, 25, 24, 24, 24, 24, 24], [24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24], [24, 25, 25, 24, 24, 25, 24, 24, 25, 25, 24, 24, 25, 25, 24, 24], [24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24], [24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24], [24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24]];
         const pond = [[3, 3, 3, 3, 3, 3, 3, 5, 5, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3], [3, 9, 9, 9, 9, 9, 9, 8, 8, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 3], [3, 6, 6, 6, 7, 6, 9, 8, 8, 9, 6, 6, 7, 6, 6, 6, 9, 9, 9, 9, 9, 9, 9, 3], [3, 6, 6, 6, 7, 6, 9, 8, 8, 9, 6, 6, 7, 6, 6, 6, 9, 9, 9, 9, 9, 9, 9, 3], [3, 6, 6, 6, 7, 6, 9, 8, 8, 9, 6, 6, 7, 6, 6, 6, 9, 9, 9, 9, 9, 9, 9, 3], [3, 6, 6, 6, 7, 6, 9, 8, 8, 9, 6, 6, 7, 6, 6, 6, 9, 9, 9, 9, 9, 9, 9, 3], [3, 6, 6, 6, 7, 6, 9, 8, 8, 9, 6, 6, 7, 6, 6, 6, 9, 9, 9, 9, 9, 9, 9, 3], [3, 6, 6, 6, 7, 6, 9, 8, 8, 9, 6, 6, 7, 6, 6, 6, 9, 9, 9, 9, 9, 9, 9, 3], [3, 6, 6, 6, 7, 6, 9, 8, 8, 9, 6, 6, 7, 6, 6, 6, 9, 9, 9, 9, 9, 9, 9, 3], [3, 6, 6, 6, 7, 6, 9, 8, 8, 9, 6, 6, 7, 6, 6, 6, 9, 9, 9, 9, 9, 9, 9, 3], [3, 6, 6, 6, 7, 23, 9, 8, 8, 9, 6, 6, 7, 6, 6, 6, 9, 9, 9, 9, 9, 9, 9, 3], [3, 6, 6, 6, 7, 6, 9, 8, 8, 9, 6, 6, 7, 6, 6, 6, 9, 9, 9, 9, 9, 9, 9, 3], [3, 6, 6, 6, 7, 6, 9, 8, 8, 9, 6, 6, 7, 6, 6, 6, 9, 9, 9, 9, 9, 9, 9, 3], [3, 6, 6, 6, 7, 6, 9, 8, 8, 9, 6, 6, 7, 6, 6, 6, 9, 9, 9, 9, 9, 9, 9, 3], [3, 6, 6, 6, 7, 6, 9, 8, 8, 9, 6, 6, 7, 6, 6, 6, 9, 9, 9, 9, 9, 9, 9, 3], [3, 6, 6, 6, 7, 6, 9, 8, 8, 9, 6, 6, 7, 6, 6, 6, 9, 9, 9, 9, 9, 9, 9, 3], [3, 6, 6, 6, 7, 6, 9, 8, 8, 9, 6, 6, 7, 6, 6, 6, 9, 9, 9, 9, 9, 9, 9, 3], [3, 6, 6, 6, 7, 6, 9, 8, 8, 9, 6, 6, 7, 6, 6, 6, 9, 9, 9, 9, 9, 9, 9, 3], [3, 9, 9, 9, 9, 9, 9, 8, 8, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 3], [3, 3, 3, 3, 3, 3, 3, 10, 10, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]];
         const desert = [[11, 11, 11, 11, 11, 11, 11, 5, 5, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11], [11, 12, 12, 12, 12, 13, 12, 0, 0, 12, 12, 12, 12, 12, 12, 12, 13, 12, 12, 12, 12, 12, 12, 11], [11, 12, 12, 12, 12, 12, 12, 0, 0, 12, 13, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 13, 12, 11], [11, 12, 12, 12, 13, 12, 12, 0, 0, 12, 12, 12, 12, 12, 12, 13, 12, 12, 12, 12, 12, 12, 12, 11], [11, 12, 12, 12, 12, 12, 12, 0, 0, 13, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 13, 12, 12, 11], [11, 12, 12, 13, 12, 12, 12, 0, 0, 12, 12, 12, 12, 12, 13, 12, 12, 12, 12, 12, 12, 12, 12, 11], [11, 12, 12, 12, 12, 12, 12, 0, 0, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 13, 12, 12, 12, 11], [11, 12, 13, 12, 12, 12, 12, 0, 0, 12, 12, 12, 12, 13, 12, 12, 12, 12, 12, 12, 12, 12, 12, 11], [11, 12, 12, 12, 12, 12, 12, 0, 0, 12, 12, 12, 12, 12, 12, 12, 12, 12, 13, 12, 12, 12, 12, 11], [11, 13, 12, 12, 12, 12, 12, 0, 0, 12, 12, 12, 13, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 11], [11, 12, 12, 12, 12, 12, 13, 0, 0, 12, 12, 12, 12, 12, 12, 12, 12, 13, 12, 12, 12, 12, 12, 11], [11, 12, 12, 12, 12, 12, 12, 0, 0, 12, 12, 13, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 13, 11], [11, 12, 12, 12, 12, 13, 12, 0, 0, 12, 12, 12, 12, 12, 12, 12, 13, 12, 12, 12, 12, 12, 12, 11], [11, 12, 12, 12, 12, 12, 12, 0, 0, 12, 13, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 13, 12, 11], [11, 12, 12, 12, 13, 12, 12, 0, 0, 12, 12, 12, 12, 12, 12, 13, 12, 12, 12, 12, 12, 12, 12, 11], [11, 12, 12, 12, 12, 12, 12, 0, 0, 13, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 13, 12, 12, 11], [11, 12, 12, 13, 12, 12, 12, 0, 0, 12, 12, 12, 12, 12, 13, 12, 12, 12, 12, 12, 12, 12, 12, 11], [11, 12, 12, 12, 12, 12, 12, 0, 0, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 13, 12, 12, 12, 11], [11, 12, 13, 12, 12, 12, 12, 0, 0, 12, 12, 12, 12, 13, 12, 12, 12, 12, 12, 12, 12, 12, 12, 11], [11, 11, 11, 11, 11, 11, 11, 10, 10, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11]];
@@ -2569,9 +2778,11 @@ const _safeName = (entry.name || '').replace(/[-/\\.#$\[\]* ]/g, '').trim().slic
             document.querySelector('.map-screen').dataset.map = mapName;
             const cls = ['tile-dirt', 'tile-grass', 'tile-flower', 'tile-tree', 'tile-school', 'tile-door', 'tile-water', 'tile-lilypad', 'tile-bridge', 'tile-wetgrass', 'tile-portal', 'tile-rock', 'tile-sand', 'tile-cactus', 'tile-snow', 'tile-snowtree', 'tile-igloo', 'tile-ice', 'tile-lab-floor', 'tile-wall', 'tile-desk', 'tile-npc', 'tile-board', 'tile-hole', 'tile-deepdirt', 'tile-root', 'tile-ladder', 'tile-mud', 'tile-seaweed', 'tile-deepsea', 'tile-jfloor', 'tile-jtree', 'tile-tropfloor', 'tile-troptree', 'tile-invfloor', 'tile-invplant',
                 /* 확장팩: 36=fungifloor, 37=mushroom, 38=slideglass, 39=microbe, 40=petrifloor, 41=colony */
-                'tile-fungifloor', 'tile-mushroom', 'tile-slideglass', 'tile-microbe', 'tile-petrifloor', 'tile-colony'];
+                'tile-fungifloor', 'tile-mushroom', 'tile-slideglass', 'tile-microbe', 'tile-petrifloor', 'tile-colony',
+                /* 42=선배 탐구자 NPC */
+                'tile-senior-npc'];
             // 전경 레이어(플레이어 앞에 그려야 할 타일) 인덱스
-            const FG_TILES = new Set([3, 11, 13, 15, 16, 21, 31, 37, 39, 41]); // tree, rock, cactus, snowtree, igloo, npc, jtree, mushroom, microbe, colony
+            const FG_TILES = new Set([3, 11, 13, 15, 16, 21, 31, 37, 39, 41, 42]); // tree, rock, cactus, snowtree, igloo, npc, jtree, mushroom, microbe, colony, senior-npc
             _fgTiles = [];
             for (let y = 0; y < MAP_H; y++) {
                 for (let x = 0; x < MAP_W; x++) {
@@ -2870,6 +3081,20 @@ const _safeName = (entry.name || '').replace(/[-/\\.#$\[\]* ]/g, '').trim().slic
             let a = "", ran = Math.random();
             const hasFrog = animalDB["연꽃"]?.isCaught;
 
+            if (t === 42) {
+                stopAllMovement(); locked = true;
+                setTimeout(() => { locked = false; }, 800);
+                if (!earnedBadges.includes('final_exam_passed')) {
+                    msg("👩‍🔬 선배: 안녕하세요! 저는 이 연구소를 졸업한 선배예요.<br>최종 탐구 시험을 통과하면 저와 대결할 수 있어요. 먼저 박사님께 가보세요!");
+                } else if (earnedBadges.includes('senior_battle_clear')) {
+                    msg("👩‍🔬 선배: 역시 실력자네요! 🏆 언제든 재도전 환영해요!");
+                    setTimeout(() => startSeniorBattle(), 1800);
+                } else {
+                    msg("👩‍🔬 선배: 최종 시험 통과한 탐구자군요! 👀<br>그럼 저와 <b>생물 지식 대결</b>을 해볼까요?<br>교과서 문제 6개… 전부 맞힐 자신 있나요?");
+                    setTimeout(() => startSeniorBattle(), 2500);
+                }
+                return;
+            }
             if (mapName === 'lab' && py === 2 && px === 7) {
                 // ★ NPC 대화 중 이동 방향 유지해도 통과하는 버그 수정
                 stopAllMovement();
@@ -2896,7 +3121,7 @@ const _safeName = (entry.name || '').replace(/[-/\\.#$\[\]* ]/g, '').trim().slic
                         msg(`👨‍🔬 박사: 세…세상에!! ${_tot}종을 전부 발견했다고?! 믿기 힘들군…!<br>자네야말로 <span style='color:#f59e0b;font-weight:bold'>[완전한 생물 박사]</span>일세! 🌟<br>마지막으로 <b>최종 탐구 시험 (${_habN}문제)</b>에 도전해보게나!<br>각 서식지에서 한 문제씩 출제되지. 부디 좋은 결과를 바라네!`); }
                         setTimeout(() => startFinalQuiz(), 3200);
                     } else {
-                        msg("👨‍🔬 박사: 자네는 이미 수료증을 받은 탐구자일세! 🏅<br>다시 <b>최종 탐구 시험</b>에 도전하고 싶다면 언제든 환영하네!");
+                        msg("👨‍🔬 박사: 자네는 이미 수료증을 받은 탐구자일세! 🏅<br>다시 <b>최종 탐구 시험</b>에 도전하고 싶다면 언제든 환영하네!<br>또한 복도 끝에 <b>👩‍🔬 선배 탐구자</b>가 기다리고 있다네. 용기가 있다면 도전해보게!");
                         setTimeout(() => startFinalQuiz(), 2200);
                     }
                     return;
