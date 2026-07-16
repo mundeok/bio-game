@@ -51,7 +51,7 @@
         .tile-npc { background-image: url('https://bio-game-e1p.pages.dev/static/lab_floor.png'); background-size: cover; position: relative; border: none !important; color: transparent; pointer-events: auto; cursor: pointer; }
         .tile-npc::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-image: url('https://bio-game-e1p.pages.dev/static/npc_doc.png'); background-size: contain; background-repeat: no-repeat; background-position: bottom center; image-rendering: pixelated; filter: drop-shadow(2px 2px 2px rgba(0, 0, 0, 0.4)); transform: scale(1.6); transform-origin: bottom center; z-index: 10; }
         .tile-senior-npc { background-image: url('https://bio-game-e1p.pages.dev/static/lab_floor.png'); background-size: cover; position: relative; border: none !important; color: transparent; pointer-events: auto; cursor: pointer; }
-        .tile-senior-npc::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-image: url('https://bio-game-e1p.pages.dev/static/npc_senior.png'); background-size: contain; background-repeat: no-repeat; background-position: bottom center; image-rendering: pixelated; filter: drop-shadow(2px 2px 2px rgba(0, 0, 0, 0.4)); transform: scale(1.6); transform-origin: bottom center; z-index: 10; }
+        .tile-senior-npc::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-image: url('https://bio-game-e1p.pages.dev/static/npc_senior.png'); background-size: contain; background-repeat: no-repeat; background-position: bottom center; image-rendering: pixelated; filter: drop-shadow(2px 2px 2px rgba(0, 0, 0, 0.4)); transform: scale(2.3); transform-origin: bottom center; z-index: 10; }
         /* 맵별 NPC 이미지 오버라이드 */
         .map-screen[data-map="garden"] .tile-npc { background-image: url('https://bio-game-e1p.pages.dev/static/grass.png'); }
         .map-screen[data-map="garden"] .tile-npc::after { background-image: url('https://bio-game-e1p.pages.dev/static/npc_farmer.png'); }
@@ -1586,6 +1586,10 @@ const _safeName = (entry.name || '').replace(/[-/\\.#$\[\]* ]/g, '').trim().slic
         }
 
         function startSeniorBattle() {
+            const allCaught = Object.values(animalDB).every(d => d.isCaught);
+            if (!allCaught) {
+                msg('👩‍🔬 선배: 아직 찾지 못한 생물이 남아있어요! 도감을 모두 채우고 오세요!'); return;
+            }
             if (!earnedBadges.includes('final_exam_passed')) {
                 msg('👩‍🔬 선배: 최종 탐구 시험을 먼저 통과해야 저와 대결할 수 있어요!'); return;
             }
