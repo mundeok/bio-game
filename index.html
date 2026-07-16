@@ -294,12 +294,12 @@
         #sb-container { flex-direction:column; }
         #sb-field { flex:1.6; position:relative; background:#f8f8f8; border-bottom:6px solid #1a1a1a; overflow:hidden; min-height:0; }
         #sb-opp-info { position:absolute; top:14px; left:14px; background:#fff; border:3px solid #1a1a1a; border-radius:6px; padding:6px 10px 8px; max-width:46%; z-index:3; }
-        #sb-enemy-wrap { position:absolute; top:7%; right:6%; display:flex; justify-content:center; align-items:flex-end; z-index:2; }
-        #sb-enemy-sprite { width:min(32vmin,190px); height:min(32vmin,190px); image-rendering:pixelated; background-size:contain; background-repeat:no-repeat; background-position:bottom center; filter:drop-shadow(2px 8px 4px rgba(0,0,0,0.35)); }
+        #sb-enemy-wrap { position:absolute; bottom:24%; right:4%; display:flex; justify-content:center; align-items:flex-end; z-index:2; }
+        #sb-enemy-sprite { width:min(42vmin,250px); height:min(42vmin,250px); image-rendering:pixelated; background-size:contain; background-repeat:no-repeat; background-position:bottom center; filter:drop-shadow(2px 8px 4px rgba(0,0,0,0.35)); }
         #sb-player-wrap { position:absolute; bottom:5%; left:6%; display:flex; align-items:flex-end; z-index:2; }
         #sb-player-char { width:min(27vmin,160px); height:min(33vmin,195px); image-rendering:pixelated; background-size:contain; background-repeat:no-repeat; background-position:bottom center; filter:drop-shadow(1px 6px 3px rgba(0,0,0,0.3)); }
         #sb-field::before { content:''; position:absolute; bottom:5%; left:8%; width:min(220px,42%); height:min(40px,8%); background:rgba(0,0,0,0.10); border-radius:50%; z-index:1; }
-        #sb-field::after { content:''; position:absolute; top:52%; right:8%; width:min(180px,34%); height:min(34px,7%); background:rgba(0,0,0,0.10); border-radius:50%; z-index:1; }
+        #sb-field::after { content:''; position:absolute; bottom:22%; right:6%; width:min(190px,36%); height:min(34px,7%); background:rgba(0,0,0,0.10); border-radius:50%; z-index:1; }
         #sb-player-info { position:absolute; bottom:14px; right:14px; background:#fff; border:3px solid #1a1a1a; border-radius:6px; padding:6px 10px 8px; z-index:3; }
         .sb-name { font-size:clamp(11px,2.4vmin,16px); font-weight:bold; color:#1a1a1a; }
         .sb-hp-row { display:flex; align-items:center; gap:4px; margin-top:4px; }
@@ -1494,27 +1494,9 @@ const _safeName = (entry.name || '').replace(/[-/\\.#$\[\]* ]/g, '').trim().slic
         ];
 
         let sbRound = 0, sbCorrect = 0, sbAnswered = false;
+        let sbMode = 'easy', sbWrong = 0, sbMaxWrong = 3;
 
-        function startSeniorBattle() {
-            if (!earnedBadges.includes('final_exam_passed')) {
-                msg('👩‍🔬 선배: 최종 탐구 시험을 먼저 통과해야 저와 대결할 수 있어요!'); return;
-            }
-            sbRound = 0; sbCorrect = 0; sbAnswered = false;
-            document.getElementById('map-view').style.display = 'none';
-            document.getElementById('ending-screen').style.display = 'none';
-            const sb = document.getElementById('senior-battle');
-            sb.style.display = 'flex';
-            // 플레이어 캐릭터 스프라이트
-            const pc = document.getElementById('sb-player-char');
-            const ps = document.getElementById('player-inner');
-            if (ps) pc.style.backgroundImage = ps.style.backgroundImage;
-            sbShowRound();
-        }
-
-        function sbShowRound() {
-            sbAnswered = false;
-            const r = SB_ROUNDS[sbRound];
-            // 상대 = 선배 탐구자 스프라이트 (모든 라운드 동일, 이미지 없으면 👩‍🔬 이모지로 대체)
+        function _sbSetEnemySprite() {
             const es = document.getElementById('sb-enemy-sprite');
             es.textContent = ''; es.style.fontSize = '';
             const _sbUrl = 'https://bio-game-e1p.pages.dev/static/npc_senior.png';
@@ -1524,32 +1506,89 @@ const _safeName = (entry.name || '').replace(/[-/\\.#$\[\]* ]/g, '').trim().slic
                 es.style.backgroundImage = 'none';
                 es.textContent = '👩‍🔬';
                 es.style.display = 'flex'; es.style.alignItems = 'center'; es.style.justifyContent = 'center';
-                es.style.fontSize = 'min(16vmin,90px)';
+                es.style.fontSize = 'min(28vmin,170px)';
             };
             _sbProbe.src = _sbUrl;
-            // HP 도트 업데이트
+        }
+
+        function startSeniorBattle() {
+            if (!earnedBadges.includes('final_exam_passed')) {
+                msg('👩‍🔬 선배: 최종 탐구 시험을 먼저 통과해야 저와 대결할 수 있어요!'); return;
+            }
+            sbRound = 0; sbCorrect = 0; sbWrong = 0; sbAnswered = false;
+            document.getElementById('map-view').style.display = 'none';
+            document.getElementById('ending-screen').style.display = 'none';
+            document.getElementById('senior-battle').style.display = 'flex';
+            _sbSetEnemySprite();
+            // 플레이어 = 뒷모습 (일반 배틀과 동일)
+            const pc = document.getElementById('sb-player-char');
+            pc.textContent = '';
+            pc.style.backgroundImage = playerChar === 'f'
+                ? "url('https://bio-game-e1p.pages.dev/static/player_back_f.png')"
+                : "url('https://bio-game-e1p.pages.dev/static/player_back.png')";
+            sbShowIntro();
+        }
+
+        // 선배 등장 + 난이도 선택 화면
+        function sbShowIntro() {
+            document.getElementById('sb-opp-name').textContent = '선배 탐구자';
+            document.getElementById('sb-q-text').innerHTML = '⚡ <b>최종 보스, 선배 탐구자</b>가 나타났다!<br>생물 지식 대결에 도전할까요?';
+            const rm = document.getElementById('sb-result-msg'); rm.style.display = 'none'; rm.textContent = '';
+            const oppFill = document.getElementById('sb-opp-hp'); oppFill.style.width = '100%'; oppFill.className = 'sb-hp-fill';
+            const plFill = document.getElementById('sb-player-hp'); plFill.style.width = '100%'; plFill.className = 'sb-hp-fill';
+            document.getElementById('sb-dots').innerHTML = SB_ROUNDS.map(() => `<span class="sb-dot on">♥</span>`).join('');
+            const labels = ['🟢 이지 모드\n(3번 틀리면 끝)', '🔥 하드 모드\n(1번 틀리면 끝)', '🏃 도망치기'];
+            const handlers = [function(){ sbStart('easy'); }, function(){ sbStart('hard'); }, function(){ sbFlee(); }];
+            for (let i = 0; i < 4; i++) {
+                const btn = document.getElementById('sb-c'+i);
+                btn.className = 'sb-choice'; btn.disabled = false;
+                if (i < 3) { btn.style.display = ''; btn.style.whiteSpace = 'pre-line'; btn.style.textAlign = 'center'; btn.textContent = labels[i]; btn.onclick = handlers[i]; }
+                else { btn.style.display = 'none'; btn.onclick = null; }
+            }
+        }
+
+        function sbFlee() {
+            document.getElementById('senior-battle').style.display = 'none';
+            document.getElementById('map-view').style.display = 'flex';
+            setTimeout(() => msg('👩‍🔬 선배: 준비되면 언제든 다시 도전하러 와요!'), 200);
+        }
+
+        function sbStart(mode) {
+            sbMode = mode;
+            sbMaxWrong = (mode === 'hard') ? 1 : 3;
+            sbRound = 0; sbCorrect = 0; sbWrong = 0; sbAnswered = false;
+            sbShowRound();
+        }
+
+        function sbShowRound() {
+            sbAnswered = false;
+            const r = SB_ROUNDS[sbRound];
+            // 라운드 하트 (남은 라운드)
             const dots = document.getElementById('sb-dots');
             dots.innerHTML = SB_ROUNDS.map((_, i) =>
                 `<span class="sb-dot ${i >= sbRound ? 'on' : ''}">♥</span>`).join('');
-            // 상대 HP바
+            // 상대 HP바 = 남은 라운드 비율
             const oppHp = Math.round(((SB_ROUNDS.length - sbRound) / SB_ROUNDS.length) * 100);
             const oppFill = document.getElementById('sb-opp-hp');
             oppFill.style.width = oppHp + '%';
             oppFill.className = 'sb-hp-fill' + (oppHp > 50 ? '' : oppHp > 25 ? ' y' : ' r');
-            // 플레이어 HP바
-            const plHp = Math.round((sbCorrect / SB_ROUNDS.length) * 100 + (1/SB_ROUNDS.length)*100);
+            // 플레이어 HP바 = 남은 기회(목숨) 비율
+            const plHp = Math.round(((sbMaxWrong - sbWrong) / sbMaxWrong) * 100);
             const plFill = document.getElementById('sb-player-hp');
-            plFill.style.width = Math.min(100, plHp) + '%';
+            plFill.style.width = Math.max(0, plHp) + '%';
+            plFill.className = 'sb-hp-fill' + (plHp > 50 ? '' : plHp > 25 ? ' y' : ' r');
             // 문제 표시
-            document.getElementById('sb-q-text').textContent = `[${sbRound+1}/6] ${r.q}`;
+            document.getElementById('sb-q-text').textContent = `[${sbRound+1}/${SB_ROUNDS.length}] ${r.q}`;
             const ri = [0,1,2,3].sort(() => Math.random()-0.5); // 선택지 순서 섞기
             const shuffled = ri.map(i => ({ text: r.choices[i], correct: i === r.answer }));
             for (let i = 0; i < 4; i++) {
                 const btn = document.getElementById('sb-c'+i);
+                btn.style.display = ''; btn.style.whiteSpace = ''; btn.style.textAlign = 'left';
                 btn.textContent = ['①','②','③','④'][i] + ' ' + shuffled[i].text;
                 btn.dataset.correct = shuffled[i].correct;
                 btn.className = 'sb-choice';
                 btn.disabled = false;
+                btn.onclick = (function(idx){ return function(){ sbAnswer(idx); }; })(i);
             }
             document.getElementById('sb-result-msg').style.display = 'none';
             document.getElementById('sb-result-msg').textContent = '';
@@ -1575,35 +1614,40 @@ const _safeName = (entry.name || '').replace(/[-/\\.#$\[\]* ]/g, '').trim().slic
                 rm.textContent = '✅ 정답! 훌륭해요!';
                 rm.style.color = '#16a34a';
             } else {
-                rm.textContent = '❌ 틀렸어요. 정답을 확인하세요.';
+                sbWrong++;
+                rm.textContent = `❌ 틀렸어요! (실수 ${sbWrong}/${sbMaxWrong})`;
                 rm.style.color = '#dc2626';
             }
             // 버튼 비활성화
             for (let i = 0; i < 4; i++) document.getElementById('sb-c'+i).disabled = true;
 
             setTimeout(() => {
+                if (sbWrong >= sbMaxWrong) { sbEnd(false); return; } // 기회 소진 → 실패 종료
                 sbRound++;
                 if (sbRound < SB_ROUNDS.length) {
                     sbShowRound();
                 } else {
-                    sbEnd();
+                    sbEnd(true); // 모든 라운드 통과 → 승리
                 }
-            }, 1800);
+            }, 1600);
         }
 
-        function sbEnd() {
-            const sb = document.getElementById('senior-battle');
-            sb.style.display = 'none';
+        function sbEnd(success) {
+            document.getElementById('senior-battle').style.display = 'none';
             document.getElementById('map-view').style.display = 'flex';
             const total = SB_ROUNDS.length;
-            if (sbCorrect === total) {
-                if (!earnedBadges.includes('senior_battle_clear')) earnedBadges.push('senior_battle_clear');
+            if (success) {
+                const exp = (sbMode === 'hard') ? 2000 : 300;
+                if (sbMode === 'hard' && !earnedBadges.includes('senior_battle_clear')) earnedBadges.push('senior_battle_clear');
+                if (typeof gainExp === 'function') gainExp(exp);
                 saveGame();
-                setTimeout(() => msg(`👩‍🔬 선배: ${sbCorrect}/${total} 전부 정답! 🏆 진정한 생물 탐구 고수예요!<br><span style="color:#facc15;">★ 전설의 탐구자 칭호 획득!</span>`), 300);
-            } else if (sbCorrect >= 4) {
-                setTimeout(() => msg(`👩‍🔬 선배: ${sbCorrect}/${total}점이네요. 아깝다! 조금만 더 공부하면 완벽해질 거예요.`), 300);
+                if (sbMode === 'hard') {
+                    setTimeout(() => msg(`👩‍🔬 선배: 하드 모드 완벽 클리어! 🏆<br>진정한 생물 탐구 고수예요!<br><span style="color:#facc15;">★ 전설의 탐구자 칭호 + 경험치 ${exp} 획득!</span>`), 300);
+                } else {
+                    setTimeout(() => msg(`👩‍🔬 선배: 이지 모드 클리어! 잘했어요 👏<br>경험치 ${exp} 획득!<br>다음엔 <b>하드 모드</b>(경험치 2000)에 도전해봐요!`), 300);
+                }
             } else {
-                setTimeout(() => msg(`👩‍🔬 선배: ${sbCorrect}/${total}점... 다시 교과서를 펼쳐보세요. 언제든 재도전 환영해요!`), 300);
+                setTimeout(() => msg(`👩‍🔬 선배: ${sbWrong}번 틀려서 대결이 끝났어요. (${sbCorrect}/${total} 정답)<br>다시 도전 환영해요! 💪`), 300);
             }
         }
 
