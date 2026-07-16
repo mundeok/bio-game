@@ -1509,9 +1509,19 @@ const _safeName = (entry.name || '').replace(/[-/\\.#$\[\]* ]/g, '').trim().slic
         function sbShowRound() {
             sbAnswered = false;
             const r = SB_ROUNDS[sbRound];
-            // 상대 생물 스프라이트
+            // 상대 = 선배 탐구자 스프라이트 (모든 라운드 동일, 이미지 없으면 👩‍🔬 이모지로 대체)
             const es = document.getElementById('sb-enemy-sprite');
-            plSetSprite(es, r.org);
+            es.textContent = ''; es.style.fontSize = '';
+            const _sbUrl = 'https://bio-game-e1p.pages.dev/static/npc_senior.png';
+            es.style.backgroundImage = "url('" + _sbUrl + "')";
+            const _sbProbe = new Image();
+            _sbProbe.onerror = function () {
+                es.style.backgroundImage = 'none';
+                es.textContent = '👩‍🔬';
+                es.style.display = 'flex'; es.style.alignItems = 'center'; es.style.justifyContent = 'center';
+                es.style.fontSize = 'min(16vmin,90px)';
+            };
+            _sbProbe.src = _sbUrl;
             // HP 도트 업데이트
             const dots = document.getElementById('sb-dots');
             dots.innerHTML = SB_ROUNDS.map((_, i) =>
